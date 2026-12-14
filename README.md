@@ -1,1 +1,0 @@
-# xmart-member-lele-points
