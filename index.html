@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>XMART Member · LELE · Points Dashboard · 艾克市 會員 · LELE · 點數看板</title>
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{
+  --brand:#5F2B83; --brand-2:#7A4A9E; --brand-soft:#F1EAF7; --brand-line:#E2D6EC;
+  --surface:#FFFFFF; --page:#F6F4F9; --text:#1E1726; --muted:#6B6475; --faint:#9A93A4; --grid:#ECE8F0;
+  --good:#0F8A3C; --warn:#B26B00; --bad:#C8333C;
+  --s-MF:#257de0; --s-DW:#f47230; --s-FN:#00b894; --s-DT:#f2a600; --s-TN01:#ee7fac; --s-MOBAO:#008a17; --s-ZH:#6a4ce2; --s-OTHER:#9A93A4;
+  --r:10px; --shadow:0 1px 2px rgba(40,20,60,.06),0 2px 10px rgba(40,20,60,.05);
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Inter","Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;background:var(--page);color:var(--text);font-size:14px;line-height:1.45}
+.zh{color:var(--muted);font-weight:500;margin-left:.35em}
+header{background:var(--brand);color:#fff}
+.hwrap{max-width:1320px;margin:0 auto;padding:16px 24px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.logoimg{height:46px;width:auto;display:block;margin-right:6px}
+.logo{display:flex;align-items:center;gap:10px}
+.logo .mark{width:40px;height:40px;border-radius:10px;background:#fff;display:grid;place-items:center}
+.logo .mark svg{width:28px;height:28px}
+.logo .word{line-height:1.05}
+.logo .word b{display:block;font-size:17px;letter-spacing:.06em}
+.logo .word span{font-size:11px;opacity:.85;letter-spacing:.12em}
+.htitle{flex:1;min-width:260px}
+.htitle h1{margin:0;font-size:18px;font-weight:650}
+.htitle .sub{font-size:12.5px;opacity:.85}
+.hbtns{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn{border:1px solid rgba(255,255,255,.55);background:transparent;color:#fff;border-radius:8px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer}
+.btn:hover{background:rgba(255,255,255,.12)}
+.btn.solid{background:#fff;color:var(--brand);border-color:#fff;font-weight:600}
+nav.tabs{background:var(--surface);border-bottom:1px solid var(--brand-line);position:sticky;top:0;z-index:5}
+nav.tabs .in{max-width:1320px;margin:0 auto;padding:0 24px;display:flex;gap:4px;overflow-x:auto}
+nav.tabs button{border:0;background:none;font:inherit;padding:12px 14px;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}
+nav.tabs button.on{color:var(--brand);border-bottom-color:var(--brand);font-weight:650}
+main{max-width:1320px;margin:0 auto;padding:18px 24px 40px}
+.filters{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:flex-end;background:var(--surface);border:1px solid var(--brand-line);border-radius:var(--r);padding:12px 14px;margin-bottom:16px;box-shadow:var(--shadow)}
+.f label{display:block;font-size:11.5px;color:var(--muted);margin-bottom:4px;font-weight:600;letter-spacing:.02em}
+.f input,.f select{font:inherit;font-size:13px;padding:6px 8px;border:1px solid var(--brand-line);border-radius:7px;background:#fff;color:var(--text)}
+.seg{display:inline-flex;border:1px solid var(--brand-line);border-radius:7px;overflow:hidden}
+.seg button{border:0;background:#fff;font:inherit;font-size:12.5px;padding:6px 10px;cursor:pointer;color:var(--muted);border-right:1px solid var(--brand-line)}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--brand);color:#fff}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--brand-line);border-radius:999px;padding:4px 10px;font-size:12.5px;cursor:pointer;background:#fff;user-select:none}
+.chip i{width:9px;height:9px;border-radius:3px;display:inline-block}
+.chip.off{opacity:.42}
+.status{margin-left:auto;font-size:12px;color:var(--muted);text-align:right}
+.status b{color:var(--text)}
+.grid{display:grid;gap:14px}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin-bottom:14px}
+.kpi{background:var(--surface);border:1px solid var(--brand-line);border-radius:var(--r);padding:12px 14px;box-shadow:var(--shadow)}
+.kpi .l{font-size:12px;color:var(--muted);font-weight:600}
+.kpi .v{font-size:26px;font-weight:700;letter-spacing:-.01em;margin-top:2px;color:var(--brand);font-variant-numeric:tabular-nums}
+.kpi .s{font-size:12px;color:var(--muted);margin-top:2px}
+.card{background:var(--surface);border:1px solid var(--brand-line);border-radius:var(--r);padding:14px 16px;box-shadow:var(--shadow);min-width:0}
+.card h3{margin:0 0 2px;font-size:14.5px;font-weight:650}
+.card .note{font-size:12px;color:var(--muted);margin:0 0 10px}
+.two{grid-template-columns:1.4fr 1fr}
+.half{grid-template-columns:1fr 1fr}
+@media(max-width:960px){.two,.half{grid-template-columns:1fr}}
+.cbox{position:relative;height:280px}
+.cbox.tall{height:360px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--muted);margin:0 0 8px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+th{background:var(--brand);color:#fff;font-weight:600;font-size:12px;padding:8px 9px;text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th .zh{color:#E8DDF1}
+td{padding:7px 9px;border-bottom:1px solid var(--grid);text-align:right;white-space:nowrap}
+tr.tot td{font-weight:700;background:var(--brand-soft);border-bottom:0}
+td .dot{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:7px;vertical-align:middle}
+td.l{text-align:left}
+.tscroll{overflow-x:auto}
+.bar{position:relative;height:8px;border-radius:4px;background:var(--grid);min-width:90px;display:inline-block;width:100px;vertical-align:middle;margin-right:8px}
+.bar b{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--brand)}
+.dash{color:var(--faint)}
+.up{color:var(--good)} .down{color:var(--bad)}
+.tab{display:none}.tab.on{display:block}
+h2.sec{font-size:16px;margin:4px 0 8px;color:var(--brand)}
+.drop{position:fixed;inset:0;background:rgba(95,43,131,.86);color:#fff;display:none;place-items:center;font-size:20px;z-index:50;text-align:center}
+.drop.on{display:grid}
+.empty{padding:60px 20px;text-align:center;color:var(--muted)}
+.empty b{color:var(--text);font-size:16px;display:block;margin-bottom:6px}
+.pill{display:inline-block;font-size:11px;padding:1px 7px;border-radius:999px;background:var(--brand-soft);color:var(--brand);font-weight:600;margin-left:6px}
+.warnpill{background:#FFF1DB;color:var(--warn)}
+.okpill{background:#E4F5EA;color:var(--good)}
+.search{font:inherit;font-size:13px;padding:6px 9px;border:1px solid var(--brand-line);border-radius:7px;width:260px;margin-bottom:8px}
+#tip{position:fixed;pointer-events:none}
+footer{max-width:1320px;margin:0 auto;padding:0 24px 30px;font-size:12px;color:var(--faint)}
+</style>
+</head>
+<body>
+<header><div class="hwrap">
+  <img class="logoimg" src="assets/xmart-logo-white.png" alt="XMART 艾克市">
+  <div class="htitle"><h1>Member · LELE · Points Dashboard <span style="opacity:.8;font-weight:500">會員 · LELE · 點數看板</span></h1>
+    <div class="sub" style="opacity:.9">Member list · LELE telecom sales (CMS vs NEC) · Point redemption　會員名單 · LELE 電信卡銷售 · 點數兌換</div>
+    <div class="sub" id="srcline">Loading data… 載入資料中…</div></div>
+  <div class="hbtns">
+    <a class="btn" id="gsheet" target="_blank" rel="noopener" style="text-decoration:none">📄 Google Sheet</a>
+    <button class="btn" id="reload">↻ Reload 重新載入</button>
+    <label class="btn solid" for="file">Open workbook / exports 開啟檔案</label>
+    <input type="file" id="file" multiple accept=".xlsx,.xls,.csv" hidden>
+  </div>
+</div></header>
+
+<nav class="tabs"><div class="in">
+  <button data-t="ov" class="on">Overview <span class="zh">總覽</span></button>
+  <button data-t="join">Join Progress <span class="zh">加入進度</span></button>
+  <button data-t="mem">Member List <span class="zh">會員名單</span></button>
+  <button data-t="lele">LELE Top-up <span class="zh">儲值</span></button>
+  <button data-t="tel">Telecom CMS vs NEC <span class="zh">電信卡對帳</span></button>
+  <button data-t="vou">Point Redemption <span class="zh">點數兌換</span></button>
+  <button data-t="chk">Data Check <span class="zh">資料檢查</span></button>
+</div></nav>
+
+<main>
+  <div class="filters" id="filters">
+    <div class="f"><label>Date from 起始日</label><input type="date" id="dFrom"></div>
+    <div class="f"><label>Date to 結束日</label><input type="date" id="dTo"></div>
+    <div class="f"><label>Quick range 快速選擇</label><div class="seg" id="quick">
+      <button data-q="mtd">This month 本月</button><button data-q="7">Last 7 days 近7天</button><button data-q="30">Last 30 days 近30天</button><button data-q="all">All data 全部</button></div>
+      <div id="rangeNote" style="font-size:12px;color:var(--muted);margin-top:5px"></div></div>
+    <div class="f"><label>Stores 門市</label><div class="chips" id="storeChips"></div></div>
+    <div class="status" id="status"></div>
+  </div>
+
+  <div id="emptyState" class="empty" style="display:none"><b>No data loaded 尚未載入資料</b>
+    Put <code>data/xmart_member_lele_points.xlsx</code> in the repo, or click “Open workbook” / drag the file onto this page.<br>
+    請將 Excel 上傳至 GitHub 的 data 資料夾，或拖曳檔案至此頁面。</div>
+
+  <!-- OVERVIEW -->
+  <section class="tab on" id="t-ov">
+    <div class="grid kpis" id="ovKpis"></div>
+    <div class="grid two">
+      <div class="card"><h3>Daily progress <span class="zh">每日進度</span></h3><p class="note">New members and LELE orders per day · 每日新增會員與 LELE 訂單</p>
+        <div class="legend"><span><i style="background:var(--brand)"></i>New APP members 新增會員</span><span><i style="background:#f47230"></i>LELE orders 訂單</span></div>
+        <div class="cbox"><canvas id="cOvDaily"></canvas></div></div>
+      <div class="card"><h3>Target progress <span class="zh">目標達成</span></h3><p class="note">Total up to the end date ÷ target · 累積至結束日 ÷ 目標</p>
+        <div id="ovTarget"></div></div>
+    </div>
+    <div class="card" style="margin-top:14px"><h3>Store summary <span class="zh">門市總表</span></h3><p class="note" id="ovStoreNote"></p>
+      <div class="tscroll" id="ovStoreTable"></div></div>
+  </section>
+
+  <!-- JOIN PROGRESS -->
+  <section class="tab" id="t-join">
+    <div class="filters" style="margin-top:-4px">
+      <div class="f"><label>Week 週次 (Mon–Sun)</label><select id="jWeek"></select></div>
+      <div class="f"><label>Chart 圖表</label><div class="seg" id="jMetric"><button data-m="APP" class="on">APP</button><button data-m="LINE">LINE@</button><button data-m="PHONE">Phone cards 電信卡</button></div></div>
+      <div class="status">Same numbers as the Excel Weekly Report 週報<br>APP = bigger of member list / staff referrals per store per day</div>
+    </div>
+    <div class="grid kpis" id="joinKpis"></div>
+    <div class="card"><h3 id="jWeekTitle">Weekly progress <span class="zh">每週進度</span></h3><p class="note">Last Update = total before the week · 累積加入 = total at the end of the week · “-” = 0</p>
+      <div class="tscroll" id="joinTables"></div></div>
+    <div class="grid two" style="margin-top:14px">
+      <div class="card"><h3 id="jDailyTitle">New per day <span class="zh">每日新增</span></h3><p class="note">Date range above, stacked by store · 依上方日期區間</p>
+        <div class="legend" id="jLegend"></div><div class="cbox"><canvas id="cJoinDaily"></canvas></div></div>
+      <div class="card"><h3 id="jCumTitle">Total vs target <span class="zh">累積與目標</span></h3><p class="note">Selected stores · 所選門市</p>
+        <div class="legend"><span><i style="background:#5F2B83"></i>Total 累積</span><span><i style="background:#9A93A4"></i>Target 目標</span></div>
+        <div class="cbox"><canvas id="cJoinCum"></canvas></div></div>
+    </div>
+  </section>
+
+  <!-- MEMBERS -->
+  <section class="tab" id="t-mem">
+    <div class="grid kpis" id="memKpis"></div>
+    <div class="grid two">
+      <div class="card"><h3>New members per day <span class="zh">每日新增會員</span></h3><p class="note">Stacked by acquisition store · 依註冊門市堆疊</p>
+        <div class="legend" id="memLegend"></div><div class="cbox"><canvas id="cMemDaily"></canvas></div></div>
+      <div class="card"><h3>Cumulative members <span class="zh">累積會員</span></h3><p class="note">Selected stores, starting members included · 含起始人數</p>
+        <div class="cbox"><canvas id="cMemCum"></canvas></div></div>
+    </div>
+    <div class="grid half" style="margin-top:14px">
+      <div class="card"><h3>Sign-up channel <span class="zh">綁定帳號</span></h3><p class="note">A member can link several accounts · 會員可綁定多個帳號</p>
+        <div class="cbox" style="height:220px"><canvas id="cMemChan"></canvas></div></div>
+      <div class="card"><h3>Members by store <span class="zh">各門市會員</span></h3><p class="note">Blank acquisition store = Other · 未填門市歸入其他</p>
+        <div class="tscroll" id="memStoreTable"></div></div>
+    </div>
+    <div class="card" style="margin-top:14px"><h3>Member list (date range) <span class="zh">會員名單</span></h3>
+      <input class="search" id="memSearch" placeholder="Search name / ID / email 搜尋…"><div class="tscroll" id="memList"></div></div>
+  </section>
+
+  <!-- LELE -->
+  <section class="tab" id="t-lele">
+    <div class="grid kpis" id="leleKpis"></div>
+    <div class="grid two">
+      <div class="card"><h3>LELE orders per day <span class="zh">每日訂單</span></h3><p class="note">Stacked by checkout store · 依結帳門市堆疊</p>
+        <div class="legend" id="leleLegend"></div><div class="cbox"><canvas id="cLeleDaily"></canvas></div></div>
+      <div class="card"><h3>Orders by hour <span class="zh">各時段訂單</span></h3><p class="note">Order time 下單時間 (0–23h)</p>
+        <div class="cbox"><canvas id="cLeleHour"></canvas></div></div>
+    </div>
+    <div class="grid half" style="margin-top:14px">
+      <div class="card"><h3>Cards by product <span class="zh">商品別</span></h3><p class="note">Quantity sold · 銷售數量</p>
+        <div class="cbox tall"><canvas id="cLeleProd"></canvas></div></div>
+      <div class="card"><h3>By store <span class="zh">各門市</span></h3><p class="note" id="leleStoreNote"></p>
+        <div class="tscroll" id="leleStoreTable"></div></div>
+    </div>
+    <div class="card" style="margin-top:14px"><h3>Top buyers <span class="zh">儲值次數最多會員</span></h3><p class="note">Members with the most LELE orders in range · 期間內訂單數最多</p>
+      <div class="tscroll" id="leleBuyers"></div></div>
+  </section>
+
+  <!-- TELECOM -->
+  <section class="tab" id="t-tel">
+    <div class="filters" style="margin-top:-4px">
+      <div class="f"><label>From week 起始週</label><select id="wFrom"></select></div>
+      <div class="f"><label>To week 結束週</label><select id="wTo"></select></div>
+      <div class="status">NEC = POS sales by week (pasted per store) · CMS = LELE app orders in the same dates<br>NEC = 門市 POS 每週銷售 · CMS = 同期間 LELE 訂單</div>
+    </div>
+    <div class="grid kpis" id="telKpis"></div>
+    <div class="grid two">
+      <div class="card"><h3>Cards per week <span class="zh">每週卡片數量</span></h3><p class="note">Net quantity, selected stores · 淨數量（所選門市）</p>
+        <div class="legend"><span><i style="background:#5F2B83"></i>NEC (POS)</span><span><i style="background:#f47230"></i>CMS (LELE app)</span></div>
+        <div class="cbox"><canvas id="cTelWeek"></canvas></div></div>
+      <div class="card"><h3>By carrier <span class="zh">各電信商</span></h3><p class="note">Net quantity in the selected weeks · 所選週次淨數量</p>
+        <div class="legend"><span><i style="background:#5F2B83"></i>NEC</span><span><i style="background:#f47230"></i>CMS</span></div>
+        <div class="cbox"><canvas id="cTelCarrier"></canvas></div></div>
+    </div>
+    <div class="card" style="margin-top:14px"><h3>Week × store <span class="zh">週次 × 門市</span></h3><p class="note">NEC / CMS cards and CMS share. <b style="color:var(--bad)">Red</b> = CMS higher than NEC (NEC data probably missing). “—” = NEC not pasted for that store. 紅色 = CMS 大於 NEC（可能缺 NEC 資料）</p>
+      <div class="tscroll" id="telMatrix"></div></div>
+    <div class="card" style="margin-top:14px"><h3>By card type <span class="zh">卡片類型</span></h3><p class="note">Products grouped by carrier, type and value so CMS and NEC names line up · 依電信商、類型、面額合併</p>
+      <div class="tscroll" id="telProducts"></div></div>
+  </section>
+
+  <!-- VOUCHER / REDEEMED POINTS -->
+  <section class="tab" id="t-vou">
+    <div class="filters" style="margin-top:-4px">
+      <div class="f"><label>Month 月份</label><select id="vPeriod"></select></div>
+      <div class="f"><label>Branch 門市</label><select id="vBranch"></select></div>
+      <div class="f"><label>Category 大分類</label><select id="vCat"></select></div>
+      <div class="f" style="font-size:12px;color:var(--muted);align-self:center" id="vRange"></div>
+      <div class="status">A customer used a voucher, so the store gave a product for free<br>顧客使用兌換券，門市免費提供商品</div>
+    </div>
+    <h2 class="sec">1. Voucher redemption by branch <span class="zh">各門市兌換</span></h2>
+    <p class="note" style="margin:-4px 0 10px"><b>Budget used</b> = what the products cost us (成本 × tax setting). <b>What we lose</b> = what customers would normally pay (售價). Branches not in the month's voucher table are hidden.</p>
+    <div class="grid kpis" id="vouKpis"></div>
+    <div class="grid half">
+      <div class="card"><h3>Vouchers used by branch <span class="zh">各門市兌換數量</span></h3><p class="note" id="vStoreNote"></p>
+        <div class="cbox" style="height:230px"><canvas id="cVouStore"></canvas></div><div class="tscroll" id="vStoreTable" style="margin-top:8px"></div></div>
+      <div class="card"><h3>By category <span class="zh">各分類 (大分類 / 中分類)</span></h3><p class="note">Pick a category above to see its sub-categories · 選擇大分類可看中分類</p>
+        <div class="cbox" style="height:230px"><canvas id="cVouCat"></canvas></div><div class="tscroll" id="vCatTable" style="margin-top:8px"></div></div>
+    </div>
+    <div class="card" style="margin-top:14px"><h3>Products redeemed with vouchers <span class="zh">兌換商品</span></h3>
+      <input class="search" id="vSearch" placeholder="Search product 搜尋商品…"><div class="tscroll" id="vList"></div></div>
+    <div class="grid half" style="margin-top:14px">
+      <div class="card"><h3>Top products by branch <span class="zh">各門市熱門兌換</span></h3><div class="tscroll" id="vTopBranch"></div></div>
+      <div class="card"><h3>Month × branch <span class="zh">各月份 × 門市</span></h3><p class="note">“—” = branch not in that month (closed / no redemptions) · 「—」代表該月無此門市</p>
+        <div class="tscroll" id="vMatrix"></div></div>
+    </div>
+    <h2 class="sec" style="margin-top:26px">2. Points log <span class="zh">點數紀錄</span> <span class="pill">all branches · 全門市</span></h2>
+    <p class="note" style="margin:-4px 0 10px">The points system has no store info. Redeemed = voucher claims + LELE purchases (completed); held and reversed are shown apart.</p>
+    <div class="grid kpis" id="logKpis"></div>
+    <div class="grid half">
+      <div class="card"><h3>Points by type <span class="zh">各類型點數</span></h3><div class="cbox" style="height:240px"><canvas id="cLogType"></canvas></div></div>
+      <div class="card"><h3>Top vouchers claimed in the app <span class="zh">App 兌換券排行</span></h3><div class="tscroll" id="logTop"></div></div>
+    </div>
+  </section>
+
+  <!-- CHECK -->
+  <section class="tab" id="t-chk">
+    <div class="grid half">
+      <div class="card"><h3>Data coverage <span class="zh">資料涵蓋</span></h3><div id="chkCov"></div></div>
+      <div class="card"><h3>Issues found <span class="zh">檢查結果</span></h3><div id="chkIssues"></div></div>
+    </div>
+  </section>
+</main>
+<footer>Telecom: NEC net quantity is matched with CMS orders dated inside the same week. · Vouchers: budget used = cost (成本 × tax setting), what we lose = selling price (售價), from the Products 商品資料 sheet. Points value uses the “Points per NT$1” setting in the workbook (default 100). LELE excludes cancelled / refunded orders.</footer>
+<div class="drop" id="drop"><div>Drop the workbook or raw exports here<br><span style="font-size:15px;opacity:.85">拖曳 Excel 或原始匯出檔至此</span></div></div>
+
+<script>
+const DATA_URL = 'data/xmart_member_lele_points.xlsx';   // fallback when the Google Sheet can't be read
+const SHEET_ID = '1m7CJ0gsLEhTL9FB7_gJY_3WfxrgBoSWP60SZgTA8MNU'; // ← your Google Sheet (the part between /d/ and /edit). Empty = use the Excel file above
+const SHEET_TABS = ['1 Members 會員','2 Staff 店員推薦','3 LINE@ 手動輸入','4 LELE 訂單','5 NEC 電信卡','6 Voucher 兌換','7 Points Log 點數紀錄','Settings 設定','Products 商品資料','History 歷史'];
+const DEFAULT_STORES = [
+  {code:'MF',en:'Minghu',zh:'明湖',exp:'XMART MINGHU STORE',pos:'XM-HC-002',status:'Active',target:1992,base:0,nec:'30002 MF'},
+  {code:'DW',en:'Dewei',zh:'德威',exp:'XMART DEWEI STORE',pos:'XM-HC-003',status:'Active',target:1687,base:0,nec:'30003 DW'},
+  {code:'FN',en:'Hunei',zh:'湖內',exp:'XMART HUNEI STORE',pos:'XM-KH-002',status:'Active',target:468,base:0,nec:'829001 FN'},
+  {code:'DT',en:'Daxue',zh:'大學',exp:'XMART DAXUE STORE',pos:'XM-KH-001',status:'Active',target:799,base:0,nec:'811001 DT'},
+  {code:'TN01',en:'Tainan Kegong 1',zh:'台南科工一',exp:'X MART TAINAN BRANCH',pos:'XM-TN-001',status:'Active',target:805,base:0,nec:'709001 TN'},
+  {code:'MOBAO',en:'MOBAO vending',zh:'販賣機',exp:'MOBAO',pos:'',status:'Active',target:0,base:0},
+  {code:'ZH',en:'Zhonghua',zh:'中華',exp:'XMART ZHONGHUA STORE',pos:'XM-HC-001',status:'Closed',target:0,base:0},
+  {code:'OTHER',en:'Other / Unassigned',zh:'其他 / 未指定',exp:'',pos:'',status:'Active',target:0,base:0},
+];
+const EXTRA_COLORS = ['#ec4647','#00a888','#d28e05','#338ced'];
+const S = {stores:DEFAULT_STORES, ptsPerNT:100, costX:1.05, products:new Map(), plog:[], periodInfo:[], staff:[], join:{base:{},hist:{},line:{},anchor:null,histEnd:null}, members:[], lele:[], voucher:[], nec:[], source:'', sel:new Set(), loadedAt:null};
+
+// ---------- helpers ----------
+const $ = id => document.getElementById(id);
+const norm = s => String(s??'').replace(/\s+/g,' ').trim().toUpperCase();
+const fmt = n => (n==null||isNaN(n))?'–':Math.round(n).toLocaleString('en-US');
+const nt = n => (n==null||isNaN(n))?'–':'NT$'+Math.round(n).toLocaleString('en-US');
+const pct = n => (n==null||!isFinite(n))?'–':(n*100).toFixed(1)+'%';
+const pad = n => String(n).padStart(2,'0');
+const dkey = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parseKey = k => { const [y,m,d]=k.split('-').map(Number); return new Date(y,m-1,d); };
+const addDays = (d,n) => new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const MON = {jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11};
+function parseDate(v){
+  if(v==null||v==='') return null;
+  if(v instanceof Date && !isNaN(v)) return v;
+  if(typeof v==='number'){ const d=XLSX.SSF.parse_date_code(v); return d?new Date(d.y,d.m-1,d.d,d.H,d.M):null; }
+  const s=String(v).trim();
+  let m=s.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})(?:[ T](\d{1,2}):(\d{2}))?/);
+  if(m) return new Date(+m[1],+m[2]-1,+m[3],+(m[4]||0),+(m[5]||0));
+  m=s.match(/^([A-Za-z]{3})[a-z]*\.?\s+(\d{1,2}),?\s+(\d{4})(?:\s+(?:at\s+)?(\d{1,2}):(\d{2})\s*(AM|PM)?)?/i);
+  if(m && MON[m[1].toLowerCase()]!=null){ let h=+(m[4]||0); if(m[6]){ if(/pm/i.test(m[6])&&h<12)h+=12; if(/am/i.test(m[6])&&h===12)h=0; }
+    return new Date(+m[3],MON[m[1].toLowerCase()],+m[2],h,+(m[5]||0)); }
+  const d=new Date(s); return isNaN(d)?null:d;
+}
+const num = v => { if(v==null||v==='') return 0; const n=Number(String(v).replace(/[,\s]/g,'')); return isNaN(n)?0:n; };
+const storeColor = code => { const v=getComputedStyle(document.documentElement).getPropertyValue('--s-'+code).trim(); if(v) return v;
+  const i=S.stores.findIndex(s=>s.code===code); return EXTRA_COLORS[Math.max(0,i)%EXTRA_COLORS.length]; };
+const storeOf = code => S.stores.find(s=>s.code===code) || {code,en:code,zh:'',status:'Active',target:0,base:0};
+function mapExport(name){ const k=norm(name); if(!k) return 'OTHER'; const s=S.stores.find(x=>x.exp&&norm(x.exp)===k)||S.stores.find(x=>x.exp&&k.includes(norm(x.exp))); return s?s.code:'OTHER'; }
+function mapPos(code,name){ const k=norm(code); const s=S.stores.find(x=>x.pos&&norm(x.pos)===k); return s?s.code:mapExport(name); }
+const esc = s => String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+// ---------- parsing ----------
+function rowsFromSheet(ws){
+  const a = XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:''});
+  if(!a.length) return [];
+  const h = a[0].map(x=>String(x).replace(/\s+/g,' ').trim());
+  return a.slice(1).map(r=>{const o={}; h.forEach((k,i)=>{ if(k && !(k in o)) o[k]=r[i]; }); return o;});
+}
+const pick = (o,...keys) => { for(const k of keys){ if(o[k]!==undefined && o[k]!=='') return o[k]; } return ''; };
+function parseMembers(rows){
+  return rows.filter(r=>String(pick(r,'Readable ID')).trim()).map(r=>{
+    const d=parseDate(pick(r,'Registration Date'));
+    return {id:String(r['Readable ID']).trim(),email:pick(r,'Email'),name:pick(r,'Full Name'),linked:String(pick(r,'Linked Account')),
+      phone:pick(r,'Phone Number'),status:String(pick(r,'Status')||''),points:num(pick(r,'Total Points')),storeRaw:pick(r,'Acquisition Store'),
+      store:mapExport(pick(r,'Acquisition Store')),date:d,day:d?dkey(d):null};
+  });
+}
+function parseLele(rows){
+  return rows.filter(r=>String(pick(r,'訂單編號')).trim()).map(r=>{
+    const d=parseDate(pick(r,'下單日期')); const st=String(pick(r,'狀態'));
+    return {member:String(pick(r,'會員編號')).trim(),name:pick(r,'會員姓名'),order:String(pick(r,'訂單編號')).trim(),date:d,day:d?dkey(d):null,hour:d?d.getHours():null,
+      status:st,counted:!(/取消|退|逾期|未付|待付/.test(st)),hasTotal:String(pick(r,'訂單總金額')).trim()!=='',channel:pick(r,'付款渠道'),storeRaw:pick(r,'結帳門市'),store:mapExport(pick(r,'結帳門市')),
+      total:num(pick(r,'訂單總金額')),points:num(pick(r,'使用點數')),cash:num(pick(r,'使用現金')),product:String(pick(r,'商品名稱')).trim(),qty:num(pick(r,'商品數量'))||1};
+  });
+}
+function parseVoucher(rows,periodOverride){
+  return rows.filter(r=>{const c=String(pick(r,'Store code')).trim(); return c&&!/^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(c)&&num(pick(r,'Voucher qty'))>0;}).map(r=>{
+    const period=normPeriod(periodOverride||pick(r,'Period 期間','Period'))||'(no period 未填)';
+    const vq=num(pick(r,'Voucher qty')), tq=num(pick(r,'Total qty')), amt=num(pick(r,'Amount sold'));
+    return {period,start:parseDate(pick(r,'Start date 開始日','Start date')),end:parseDate(pick(r,'End date 結束日','End date')),
+      posCode:String(r['Store code']).trim(),storeRaw:pick(r,'Store name'),store:mapPos(r['Store code'],r['Store name']),
+      pcode:String(pick(r,'Product code')).replace(/[="]/g,'').trim(),product:String(pick(r,'Product name')).trim(),
+      vq,tq,amt,est:tq?vq*amt/tq:0};
+  });
+}
+function weekRange(label){ const m=String(label).match(/(\d{4})[\/-](\d{1,2})[\/-](\d{1,2})\s*[-~～]\s*(\d{4})[\/-](\d{1,2})[\/-](\d{1,2})/);
+  return m?{start:new Date(+m[1],+m[2]-1,+m[3]),end:new Date(+m[4],+m[5]-1,+m[6])}:null; }
+function necStore(name){ const k=norm(name); const s=S.stores.find(x=>x.nec&&norm(x.nec)===k); if(s) return s.code;
+  const tok=k.split(' ').pop(); const t=S.stores.find(x=>x.code===tok)||S.stores.find(x=>x.code.startsWith(tok)); return t?t.code:null; }
+function necRows(a,off,fixedStore){ // off = 0 for old per-store sheets, 1 for the combined sheet (column A = store)
+  const out=[]; let store=fixedStore||null, week=null, wr=null;
+  for(let i=1;i<a.length;i++){ const r=a[i];
+    if(off){ const sc=String(r[0]??'').trim(); if(sc){ const k=norm(sc); const st=S.stores.find(x=>norm(x.code)===k)||S.stores.find(x=>norm(x.code).startsWith(k)); store=st?st.code:sc.toUpperCase(); } }
+    const c0=String(r[off]??'').trim(); if(c0&&c0!=='Date Range'){ const w=weekRange(c0); if(w){week=c0;wr=w;} }
+    const code=String(r[off+1]??'').trim(); if(!store||!wr||!code||code==='合計'||code==='商品編號') continue;
+    let j=-1; for(let k=Math.min(off+11,r.length-1);k>=off+5;k--){ if(r[k]!==''&&r[k]!=null&&!isNaN(Number(r[k]))){j=k;break;} }
+    if(j<off+6) continue;
+    out.push({store,week,start:wr.start,end:wr.end,sk:dkey(wr.start),ek:dkey(wr.end),pcode:code,product:String(r[off+2]??'').trim(),qty:num(r[j-1]),amt:num(r[j])});
+  }
+  return out;
+}
+function parseNecBook(wb){
+  const out=[];
+  for(const name of wb.SheetNames){
+    const a=XLSX.utils.sheet_to_json(wb.Sheets[name],{header:1,raw:true,defval:''}); if(!a.length) continue;
+    const h0=String(a[0][0]).trim(), h1=String(a[0][1]??'').trim();
+    if(h0==='Date Range'){ const st=necStore(name); if(st) out.push(...necRows(a,0,st)); }
+    else if(h1==='Date Range' && /store|門市/i.test(h0)) out.push(...necRows(a,1,null));
+  }
+  return dedupe(out,x=>x.store+'|'+x.sk+'|'+x.pcode);
+}
+function cardKey(name){
+  const n=String(name).toUpperCase(); let c='Other 其他';
+  if(/CHUNGHWA|中華/.test(n)) c='CHT 中華電信'; else if(/^IF\b|遠傳|FAREASTONE/.test(n)) c='FET 遠傳'; else if(/^OK\b|台灣大哥大|TAIWAN MOBILE/.test(n)) c='TWM 台灣大哥大';
+  else if(/HELLO INDO|印尼/.test(n)) c='Hello Indo 印尼卡'; else if(/GASH/.test(n)) c='GASH';
+  const t=/儲值卡|TOP-?UP/.test(n)?'Top-up 儲值卡':(/上網卡|INTERNET|DATA/.test(n)?'Data 上網卡':'');
+  let amt=''; if(!/HELLO INDO|印尼/.test(n)){ const m=n.match(/(\d{3,4})\s*(?:NT|元|TỆ)/)||n.match(/(?:^|\s)(\d{3,4})(?:\s|$)/); if(m) amt=m[1]; }
+  return {carrier:c,key:[c,t,amt].filter(Boolean).join(' · ')};
+}
+function parseSettings(ws){
+  const a=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:''}); const out=[]; let pts=null; const periods=[]; const base={}; let anchor=null, histEnd=null, costX=null;
+  let mode=null;
+  for(let i=0;i<a.length;i++){ const r=a[i]; const c0=String(r[0]??'').trim();
+    if(/^Code/.test(c0)){ mode=/^LINE@/.test(String(r[1]??'').trim())?'base':'stores'; continue; }
+    if(/^Totals counted/.test(c0)){ anchor=parseDate(r[3]); continue; }
+    if(/^Daily numbers from the old report/.test(c0)){ histEnd=parseDate(r[3]); continue; }
+    if(/^Period name/.test(c0)){ mode='periods'; continue; }
+    if(/^Cost ×/.test(c0)){ const v=r.slice(1).find(x=>x!==''&&!isNaN(Number(x))); if(v!=null) costX=num(v); continue; }
+    if(/^Points per/.test(c0)){ const v=r.slice(1).find(x=>x!==''&&!isNaN(Number(x))); if(v!=null) pts=num(v); mode=null; continue; }
+    if(/^[A-Z]\.\s/.test(c0)){ mode=null; continue; }
+    if(!c0) { if(mode==='stores'||mode==='base') mode=null; continue; }
+    if(mode==='stores') out.push({code:c0,en:String(r[1]||c0),zh:String(r[2]||''),exp:String(r[3]||''),pos:String(r[4]||''),status:String(r[5]||'Active'),
+      tLINE:num(r[6]),tAPP:num(r[7]),tPHONE:num(r[8]),target:num(r[7]),base:0,nec:''});
+    if(mode==='base') base[c0]={LINE:r[1]===''?null:num(r[1]),APP:r[2]===''?null:num(r[2]),PHONE:r[3]===''?null:num(r[3])};
+    if(mode==='periods' && !/^Example/.test(c0)) periods.push({p:c0,start:parseDate(r[3]),end:parseDate(r[4])});
+  }
+  // text mirror (column AA) written for Google Sheets: CFG|key|value · BASE|code|line|app|phone · PER|name|start|end
+  const mirPer=[];
+  for(const r of a) for(const c of r){ const t=String(c??''); if(!/^(CFG|BASE|PER)\|/.test(t)) continue; const x=t.split('|');
+    if(x[0]==='CFG'){ if(x[1]==='pts') pts=num(x[2])||pts; if(x[1]==='cost') costX=num(x[2])||costX; if(x[1]==='anchor') anchor=parseDate(x[2])||anchor; if(x[1]==='hist') histEnd=parseDate(x[2])||histEnd; }
+    if(x[0]==='BASE') base[x[1]]={LINE:x[2]===''?null:num(x[2]),APP:x[3]===''?null:num(x[3]),PHONE:x[4]===''?null:num(x[4])};
+    if(x[0]==='PER') mirPer.push({p:normPeriod(x[1]),start:parseDate(x[2]),end:parseDate(x[3])}); }
+  if(mirPer.length){ periods.length=0; periods.push(...mirPer); }
+  periods.forEach(x=>x.p=normPeriod(x.p));
+  // old layout: points rate in columns L/M
+  if(pts==null) for(const r of a){ if(String(r[11]||'').startsWith('Points per')) pts=num(r[12]); }
+  return {stores:out,pts,periods,base,anchor,histEnd,costX};
+}
+const isWb0=k=>!!k.settings;
+function periodOfVoucherSheet(ws){ const a=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:''}); const h=(a[0]||[]).map(x=>String(x).trim()); const i=h.indexOf('Period 期間'); return i>=0&&a[1]?String(a[1][i]):null; }
+function parseProducts(ws){ const a=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:''}); const m=new Map();
+  for(let i=1;i<a.length;i++){ const r=a[i]; const c=String(r[0]??'').trim(); if(!c||m.has(c)) continue; m.set(c,{name:String(r[1]??''),price:num(r[2]),cost:num(r[3]),big:String(r[4]||'(未分類)'),mid:String(r[5]||'(未分類)')}); } return m; }
+function ptKind(msg,type){ const m=String(msg); if(/reversed/i.test(m)) return 'Reversed 退回'; if(/^User claiming voucher/.test(m)) return 'Voucher 兌換券'; if(/order points held/.test(m)) return 'LELE held 暫扣'; if(/LELE marketplace/i.test(m)) return 'LELE 商城'; return /earn/i.test(type)?'Earn 獲得':'Other 其他'; }
+function mkLog(period,id,points,type,msg,store){ const k=ptKind(msg,type); period=normPeriod(period); return {period,id:String(id).trim(),pts:Math.abs(num(points)),type:String(type),msg:String(msg),store:String(store||''),kind:k,
+  vname:k==='Voucher 兌換券'?(String(msg).includes(' - ')?String(msg).split(' - ').slice(1).join(' - ').trim():'(no name 無名稱)'):''}; }
+function parsePlog(rows,defP){ return rows.filter(r=>String(pick(r,'Transaction ID')).trim()).map(r=>mkLog(defP||String(pick(r,'Period 期間','Period')).trim()||'(no period 未填)',r['Transaction ID'],pick(r,'Points'),pick(r,'Transaction Type'),pick(r,'Message'),pick(r,'Store Name'))); }
+function parsePlogRaw(ws,period){ // Point_Redemptions layout: transactions without header under the voucher table
+  const a=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:''}); const out=[];
+  a.forEach(r=>{ if(/^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(String(r[0]??'').trim())&&/^(earn|redeem)$/i.test(String(r[2]??'').trim())) out.push(mkLog(period||'(no period 未填)',r[0],r[1],r[2],r[3],r[4])); });
+  return out; }
+function pinfo(code){ const p=S.products.get(code)||{}; return {price:p.price||0,cost:(p.cost||0)*(S.costX||1),big:p.big||'(未分類)',mid:p.mid||'(未分類)',known:S.products.has(code)}; }
+function parseStaff(rows){
+  return rows.filter(r=>String(pick(r,'被推薦會員')).trim()).map(r=>{ const raw=pick(r,'日期'); const d=parseDate(raw);
+    return {staff:pick(r,'店員'),storeRaw:pick(r,'門市'),store:mapExport(pick(r,'門市')),member:String(pick(r,'被推薦會員')).trim(),raw:String(raw),day:d?dkey(d):null}; });
+}
+function normPeriod(v){ if(v instanceof Date&&!isNaN(v)) return v.getFullYear()+'-'+pad(v.getMonth()+1); const t=String(v??'').trim();
+  let m=t.match(/^(\d{4})[-\/](\d{1,2})(?:[-\/]\d{1,2})?(?:\s.*)?$/); if(m) return m[1]+'-'+pad(+m[2]);
+  m=t.match(/^(\d{1,2})\/\d{1,2}\/(\d{4})$/); if(m) return m[2]+'-'+pad(+m[1]); return t; }
+function parseGrid(ws){ // first column = date, other columns = "APP MF" / "MF" headers
+  const a=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:''}); const h=(a[0]||[]).map(x=>String(x).trim()); const out={};
+  for(let i=1;i<a.length;i++){ const d=parseDate(a[i][0]); if(!d) continue; const k=dkey(d);
+    for(let j=1;j<h.length;j++){ if(!h[j]||/^Day|^Total/.test(h[j])) continue; const v=String(a[i][j]??'').replace(/[,\s]/g,''); if(v===''||isNaN(Number(v))) continue; (out[k]=out[k]||{})[h[j]]=Number(v); } }
+  return out;
+}
+function dedupe(arr,keyFn){ const m=new Map(); arr.forEach(x=>m.set(keyFn(x),x)); return [...m.values()]; }
+
+function sheetKind(ws,name){
+  const a=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:'',range:0}); const h=(a[0]||[]).map(x=>String(x).trim());
+  if(/^Settings 設定$|^Stores 門市$/.test(name)) return 'settings';
+  if(h.includes('Readable ID')) return 'members';
+  if(h.includes('被推薦會員')) return 'staff';
+  if(h.includes('Transaction ID')) return 'plog';
+  if(/^商品編號/.test(h[0]||'')&&h.some(x=>/^售價/.test(x))) return 'products';
+  if(h[0]==='Date 日期'&&h[1]==='Day 星期') return 'line';
+  if(h[0]==='Date 日期'&&/^APP /.test(h[1]||'')) return 'history';
+  if(h.includes('訂單編號')&&h.includes('會員編號')) return 'lele';
+  if(h.includes('Voucher qty')) return 'voucher';
+  if(h[0]==='Date Range'||h[1]==='Date Range') return 'nec';
+  return null;
+}
+function ingestWorkbook(wb,name,replace){
+  const kinds={}; wb.SheetNames.forEach(n=>{ const k=sheetKind(wb.Sheets[n],n); if(k) (kinds[k]=kinds[k]||[]).push(n); });
+  if(kinds.settings){ const p=parseSettings(wb.Sheets[kinds.settings[0]]); if(p.stores.length) S.stores=p.stores; if(p.pts) S.ptsPerNT=p.pts; if(p.periods.length) S.periodInfo=p.periods;
+    if(p.costX) S.costX=p.costX; S.join.base=p.base; S.join.anchor=p.anchor?dkey(p.anchor):null; S.join.histEnd=p.histEnd?dkey(p.histEnd):null; }
+  if(kinds.history) S.join.hist=parseGrid(wb.Sheets[kinds.history[0]]);
+  if(kinds.line) S.join.line=parseGrid(wb.Sheets[kinds.line[0]]);
+  const st=(kinds.staff||[]).flatMap(n=>parseStaff(rowsFromSheet(wb.Sheets[n])));
+  if(kinds.products) S.products=parseProducts(wb.Sheets[kinds.products[0]]);
+  const defP=isWb0(kinds)?null:name.replace(/\.(csv|xlsx?)$/i,'');
+  const pl=[...(kinds.plog||[]).flatMap(n=>parsePlog(rowsFromSheet(wb.Sheets[n]),defP)), ...(kinds.voucher||[]).flatMap(n=>parsePlogRaw(wb.Sheets[n],defP||periodOfVoucherSheet(wb.Sheets[n])))];
+  const get=(k,fn)=>(kinds[k]||[]).flatMap(n=>fn(rowsFromSheet(wb.Sheets[n])));
+  const isWorkbook=!!kinds.settings;
+  const m=get('members',parseMembers), l=get('lele',parseLele), v=get('voucher',r=>parseVoucher(r,isWorkbook?null:name.replace(/\.(csv|xlsx?)$/i,''))), n=kinds.nec?parseNecBook(wb):[];
+  const kind=[];
+  if(replace&&isWorkbook){ S.members=m; S.lele=l; S.voucher=v; S.nec=n; S.staff=st; S.plog=pl; kind.push('workbook 工作簿'); }
+  else {
+    if(m.length){ S.members.push(...m); kind.push('member list 會員名單'); }
+    if(st.length){ S.staff.push(...st); kind.push('staff referrals 店員推薦'); }
+    if(pl.length){ S.plog.push(...pl); kind.push('points log 點數紀錄'); }
+    if(l.length){ S.lele.push(...l); kind.push('LELE orders 訂單'); }
+    if(n.length){ const keys=new Set(n.map(x=>x.store+'|'+x.sk)); S.nec=S.nec.filter(x=>!keys.has(x.store+'|'+x.sk)); S.nec.push(...n); kind.push('NEC telecom 電信卡'); }
+    if(v.length){ const ps=new Set(v.map(x=>x.period)); S.voucher=S.voucher.filter(x=>!ps.has(x.period)); S.voucher.push(...v); kind.push('voucher 兌換 ('+[...ps].join(', ')+')'); }
+    if(!kind.length) kind.push('unrecognised 無法辨識');
+  }
+  // dates for voucher periods come from Settings
+  const pi=new Map((S.periodInfo||[]).map(x=>[x.p,x]));
+  S.voucher.forEach(x=>{ const p=pi.get(x.period); if(p){ if(!x.start) x.start=p.start; if(!x.end) x.end=p.end; } });
+  S.plog=dedupe(S.plog,x=>x.id);
+  S.staff=dedupe(S.staff.slice().reverse(),x=>x.member+'|'+x.raw).reverse(); S.staff.forEach(x=>x.store=mapExport(x.storeRaw));
+  S.members=dedupe(S.members.slice().reverse(),x=>x.id).reverse(); S.lele=dedupe(S.lele.slice().reverse(),x=>x.order+'|'+x.product).reverse();
+  S.members.forEach(x=>x.store=mapExport(x.storeRaw)); S.lele.forEach(x=>x.store=mapExport(x.storeRaw)); S.voucher.forEach(x=>x.store=mapPos(x.posCode,x.storeRaw));
+  return kind.join(', ');
+}
+
+// ---------- state / filters ----------
+let charts={};
+function chart(id,cfg){ if(charts[id]) charts[id].destroy(); charts[id]=new Chart($(id),cfg); return charts[id]; }
+Chart.defaults.font.family = getComputedStyle(document.body).fontFamily; Chart.defaults.font.size=11.5; Chart.defaults.color='#6B6475';
+Chart.defaults.plugins.legend.display=false; Chart.defaults.maintainAspectRatio=false;
+Chart.defaults.plugins.tooltip.backgroundColor='#1E1726'; Chart.defaults.plugins.tooltip.padding=9; Chart.defaults.plugins.tooltip.cornerRadius=6;
+const gridOpts = {color:'#ECE8F0',drawTicks:false}; const noGrid={display:false};
+
+function allDays(){ const s=new Set(); S.members.forEach(x=>x.day&&s.add(x.day)); S.lele.forEach(x=>x.day&&s.add(x.day)); S.staff.forEach(x=>x.day&&s.add(x.day));
+  if(S.J) JM.forEach(m=>JST[m].forEach(c=>Object.keys(S.J[m][c]).forEach(d=>s.add(d)))); return [...s].sort(); }
+function setRange(q){
+  const days=allDays(); if(!days.length) return; const last=parseKey(days[days.length-1]); let from;
+  if(q==='all') from=parseKey(days[0]); else if(q==='mtd') from=new Date(last.getFullYear(),last.getMonth(),1); else from=addDays(last,-(+q-1));
+  $('dFrom').value=dkey(from); $('dTo').value=dkey(last);
+  document.querySelectorAll('#quick button').forEach(b=>b.classList.toggle('on',b.dataset.q===q)); render();
+}
+const MONTHS_EN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function niceDate(k){ if(!k) return '–'; const d=parseKey(k); return d.getDate()+' '+MONTHS_EN[d.getMonth()]+' '+d.getFullYear(); }
+function updateRangeNote(){ const f=$('dFrom').value, t=$('dTo').value; if(!f||!t){ $('rangeNote').textContent=''; return; }
+  const n=Math.round((parseKey(t)-parseKey(f))/864e5)+1;
+  $('rangeNote').innerHTML=`Showing 顯示: <b style="color:var(--text)">${niceDate(f)} – ${niceDate(t)}</b> (${n} days 天) · ends at the latest data date 至最新資料日`; }
+function inRange(day){ return day && day>=$('dFrom').value && day<=$('dTo').value; }
+function rangeDays(){ const out=[]; if(!$('dFrom').value||!$('dTo').value) return out; let d=parseKey($('dFrom').value); const e=parseKey($('dTo').value);
+  let guard=0; while(d<=e && guard++<800){ out.push(dkey(d)); d=addDays(d,1);} return out; }
+function visibleStores(){ // active stores + any store that has data in range
+  const has=new Set(); S.members.forEach(x=>inRange(x.day)&&has.add(x.store)); S.lele.forEach(x=>inRange(x.day)&&has.add(x.store));
+  return S.stores.filter(s=>/active/i.test(s.status)||has.has(s.code)).map(s=>s.code);
+}
+function buildChips(){
+  const vs=visibleStores(); if(!S.sel.size) vs.forEach(c=>S.sel.add(c));
+  $('storeChips').innerHTML = vs.map(c=>{const s=storeOf(c); return `<span class="chip ${S.sel.has(c)?'':'off'}" data-c="${c}"><i style="background:${storeColor(c)}"></i>${esc(c==='OTHER'?'Other 其他':c+' '+s.zh)}</span>`;}).join('');
+  document.querySelectorAll('#storeChips .chip').forEach(ch=>ch.onclick=()=>{const c=ch.dataset.c; S.sel.has(c)?S.sel.delete(c):S.sel.add(c); if(!S.sel.size) S.sel.add(c); render();});
+}
+const selStores = () => visibleStores().filter(c=>S.sel.has(c));
+
+// ---------- render ----------
+function kpiHTML(items){ return items.map(([l,v,s])=>`<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div>${s?`<div class="s">${s}</div>`:''}</div>`).join(''); }
+function legendHTML(codes){ return codes.map(c=>`<span><i style="background:${storeColor(c)}"></i>${c==='OTHER'?'Other 其他':c+' '+esc(storeOf(c).zh)}</span>`).join(''); }
+function stackedDaily(id,days,codes,valFn){
+  chart(id,{type:'bar',data:{labels:days.map(d=>d.slice(5)),datasets:codes.map(c=>({label:c,data:days.map(d=>valFn(d,c)),backgroundColor:storeColor(c),borderColor:'#fff',borderWidth:{top:1.5},borderRadius:3,borderSkipped:'bottom',maxBarThickness:26}))},
+    options:{scales:{x:{stacked:true,grid:noGrid},y:{stacked:true,beginAtZero:true,grid:gridOpts,border:{display:false},ticks:{precision:0}}},interaction:{mode:'index',intersect:false},
+      plugins:{tooltip:{filter:i=>i.raw>0,callbacks:{footer:items=>'Total 合計: '+items.reduce((a,b)=>a+b.raw,0)}}}}});
+}
+function hbar(id,labels,data,color,fmtFn){
+  chart(id,{type:'bar',data:{labels,datasets:[{data,backgroundColor:color,borderRadius:4,maxBarThickness:20}]},
+    options:{indexAxis:'y',scales:{x:{beginAtZero:true,grid:gridOpts,border:{display:false},ticks:{precision:0}},y:{grid:noGrid,ticks:{autoSkip:false,callback:function(v){const s=this.getLabelForValue(v);return s.length>34?s.slice(0,33)+'…':s;}}}},
+      plugins:{tooltip:{callbacks:{label:c=>' '+(fmtFn?fmtFn(c.raw,c.dataIndex):fmt(c.raw))}}}}});
+}
+
+function render(){
+  updateRangeNote();
+  const hasData = S.members.length||S.lele.length||S.voucher.length||S.nec.length;
+  $('emptyState').style.display=hasData?'none':'block';
+  document.querySelectorAll('.tab').forEach(t=>t.style.visibility=hasData?'visible':'hidden');
+  if(!hasData) return;
+  buildChips();
+  const sel=selStores(), selSet=new Set(sel), days=rangeDays();
+  const M=S.members.filter(x=>inRange(x.day)&&selSet.has(x.store));
+  const L=S.lele.filter(x=>x.counted&&inRange(x.day)&&selSet.has(x.store));
+  const LO=L.filter(x=>x.hasTotal); // one row per order
+  const lastM=S.members.reduce((a,x)=>x.day&&x.day>a?x.day:a,''), lastL=S.lele.reduce((a,x)=>x.day&&x.day>a?x.day:a,'');
+  $('status').innerHTML=`Latest member 最新會員 <b>${lastM||'–'}</b><br>Latest LELE 最新訂單 <b>${lastL||'–'}</b>`;
+  const memBy=c=>M.filter(x=>x.store===c), leleBy=c=>L.filter(x=>x.store===c);
+  const totalUpTo=(c,day)=>storeOf(c).base+S.members.filter(x=>x.store===c&&x.day&&x.day<=day).length;
+  const toDay=$('dTo').value;
+  const sum=(a,f)=>a.reduce((s,x)=>s+f(x),0);
+  const buyers=new Set(L.map(x=>x.member)); const newIds=new Set(M.map(x=>x.id));
+  const conv=M.length?[...newIds].filter(id=>S.lele.some(o=>o.counted&&o.member===id)).length/M.length:null;
+  const tgtStores=sel.filter(c=>storeOf(c).target>0);
+  const tgt=sum(tgtStores,c=>storeOf(c).target), tot=sum(tgtStores,c=>totalUpTo(c,toDay));
+
+  // ===== Overview =====
+  const pts=sum(L,x=>x.points);
+  $('ovKpis').innerHTML=kpiHTML([
+    ...JM.map(m=>{ const codes=JST[m].filter(c=>selSet.has(c)); const T=joinTotals(m,toDay,codes); const nw=codes.reduce((a,c)=>a+days.reduce((b,d)=>b+jv(m,c,d),0),0);
+      return [JNAME[m]+' 累積',fmt(T.c),`${pct(T.t?T.c/T.t:null)} of target ${fmt(T.t)} · +${fmt(nw)} in range 期間`]; }),
+    ['LELE sales 儲值金額',nt(sum(L,x=>x.total)),`${fmt(LO.length)} orders 訂單 · cash 現金 ${nt(sum(L,x=>x.cash))}`],
+    ['Points used 使用點數',fmt(pts),`= ${nt(pts/S.ptsPerNT)} discount 折抵`],
+
+  ]);
+  chart('cOvDaily',{type:'bar',data:{labels:days.map(d=>d.slice(5)),datasets:[
+      {label:'New APP members 新增會員',data:days.map(d=>JST.APP.filter(c=>selSet.has(c)).reduce((a,c)=>a+jv('APP',c,d),0)),backgroundColor:'#5F2B83',borderRadius:3,maxBarThickness:18},
+      {label:'LELE orders 訂單',data:days.map(d=>LO.filter(x=>x.day===d).length),backgroundColor:'#f47230',borderRadius:3,maxBarThickness:18}]},
+    options:{scales:{x:{grid:noGrid},y:{beginAtZero:true,grid:gridOpts,border:{display:false},ticks:{precision:0}}},interaction:{mode:'index',intersect:false},datasets:{bar:{categoryPercentage:.7,barPercentage:.85}}}});
+  const bar=p=>`<span class="bar" style="width:70px"><b style="width:${Math.min(100,(p||0)*100)}%"></b></span>${pct(p)}`;
+  const tStores=['MF','DW','FN','DT','TN01'].filter(c=>selSet.has(c));
+  $('ovTarget').innerHTML=`<table><tr><th>Store 門市</th>${JM.map(m=>`<th style="text-align:left">${JNAME[m]}</th>`).join('')}</tr>`+
+    tStores.map(c=>`<tr><td><span class="dot" style="background:${storeColor(c)}"></span>${c} ${esc(storeOf(c).zh)}</td>${JM.map(m=>{const t=jtgt(m,c),v=jcum(m,c,toDay);return `<td class="l">${bar(t?v/t:null)} <span class="dash">${fmt(v)}/${fmt(t)}</span></td>`;}).join('')}</tr>`).join('')+
+    `<tr class="tot"><td>Total 合計</td>${JM.map(m=>{const T=joinTotals(m,toDay,JST[m].filter(c=>selSet.has(c)));return `<td class="l">${bar(T.t?T.c/T.t:null)} ${fmt(T.c)}/${fmt(T.t)}</td>`;}).join('')}</tr></table>
+    <p class="note" style="margin-top:8px">Totals include OTHER (APP) and MOBAO (phone cards), like the weekly report. 合計含其他與販賣機。</p>`;
+  const lastPeriod=periods().slice(-1)[0];
+  $('ovStoreNote').textContent=`${$('dFrom').value} ~ ${$('dTo').value}` + (lastPeriod?` · Vouchers = latest period 最新兌換期間: ${lastPeriod.p}`:'');
+  const vLast=lastPeriod?S.voucher.filter(x=>x.period===lastPeriod.p):[];
+  const rowsOv=sel.map(c=>{const l=leleBy(c),v=vLast.filter(x=>x.store===c);const inApp=JST.APP.includes(c);return {c,m:inApp?days.reduce((a,d)=>a+jv('APP',c,d),0):0,t:inApp?jcum('APP',c,toDay):0,tg:jtgt('APP',c),o:l.filter(x=>x.hasTotal).length,s:sum(l,x=>x.total),p:sum(l,x=>x.points),v:v.length?sum(v,x=>x.vq):null};});
+  $('ovStoreTable').innerHTML=`<table><tr><th>Store 門市</th><th>New APP members 新增</th><th>APP total 累積</th><th>APP achv. 達成率</th><th>LELE orders 訂單</th><th>LELE sales 金額</th><th>Points used 點數</th><th>Vouchers 兌換券</th></tr>`+
+    rowsOv.map(r=>`<tr><td><span class="dot" style="background:${storeColor(r.c)}"></span>${r.c==='OTHER'?'Other 其他':r.c+' '+esc(storeOf(r.c).en)+' '+esc(storeOf(r.c).zh)}</td><td>${fmt(r.m)}</td><td>${fmt(r.t)}</td><td>${r.tg?pct(r.t/r.tg):'<span class="dash">–</span>'}</td><td>${fmt(r.o)}</td><td>${nt(r.s)}</td><td>${fmt(r.p)}</td><td>${r.v==null?'<span class="dash">—</span>':fmt(r.v)}</td></tr>`).join('')+
+    `<tr class="tot"><td>Total 合計</td><td>${fmt(sum(rowsOv,r=>r.m))}</td><td>${fmt(sum(rowsOv,r=>r.t))}</td><td>${(()=>{const T=joinTotals('APP',toDay,JST.APP.filter(c=>selSet.has(c)));return T.t?pct(T.c/T.t):'–';})()}</td><td>${fmt(sum(rowsOv,r=>r.o))}</td><td>${nt(sum(rowsOv,r=>r.s))}</td><td>${fmt(sum(rowsOv,r=>r.p))}</td><td>${fmt(sum(rowsOv,r=>r.v||0))}</td></tr></table>`;
+
+  // ===== Members =====
+  const chan=['Line','Google','Apple','Facebook'].map(k=>[k,M.filter(x=>x.linked.toLowerCase().includes(k.toLowerCase())).length]);
+  const active=M.filter(x=>/active/i.test(x.status)).length, withPts=M.filter(x=>x.points>0).length;
+  $('memKpis').innerHTML=kpiHTML([
+    ['New members 新增會員',fmt(M.length),`${$('dFrom').value} ~ ${$('dTo').value}`],
+    ['Members in list 名單總數',fmt(S.members.length),'All dates, all stores 全部'],
+    ['Active 啟用中',fmt(active),pct(M.length?active/M.length:null)+' of new'],
+    ['Already have points 已有點數',fmt(withPts),pct(M.length?withPts/M.length:null)+' of new'],
+    ['Store assigned 已填門市',fmt(M.filter(x=>x.store!=='OTHER').length),'Acquisition store filled 已填註冊門市'],
+  ]);
+  const mCodes=sel.filter(c=>S.members.some(x=>x.store===c));
+  $('memLegend').innerHTML=legendHTML(mCodes);
+  stackedDaily('cMemDaily',days,mCodes,(d,c)=>M.filter(x=>x.day===d&&x.store===c).length);
+  const base=sum(sel,c=>storeOf(c).base);
+  chart('cMemCum',{type:'line',data:{labels:days.map(d=>d.slice(5)),datasets:[
+      {label:'Cumulative 累積',data:days.map(d=>base+S.members.filter(x=>selSet.has(x.store)&&x.day&&x.day<=d).length),borderColor:'#5F2B83',backgroundColor:'#5F2B83',borderWidth:2,pointRadius:0,pointHoverRadius:5,tension:0}]},
+    options:{scales:{x:{grid:noGrid},y:{beginAtZero:true,grid:gridOpts,border:{display:false},ticks:{precision:0}}},interaction:{mode:'index',intersect:false}}});
+  hbar('cMemChan',chan.map(c=>c[0]),chan.map(c=>c[1]),'#5F2B83',(v)=>fmt(v)+' ('+pct(M.length?v/M.length:null)+')');
+  $('memStoreTable').innerHTML=`<table><tr><th>Store 門市</th><th>New 新增</th><th>Starting 起始</th><th>Total 累積</th><th>Target 目標</th><th>Achv. 達成率</th></tr>`+
+    sel.map(c=>{const s=storeOf(c),t=totalUpTo(c,toDay);return `<tr><td><span class="dot" style="background:${storeColor(c)}"></span>${c==='OTHER'?'Other 其他':c+' '+esc(s.zh)}</td><td>${fmt(memBy(c).length)}</td><td>${fmt(s.base)}</td><td>${fmt(t)}</td><td>${s.target?fmt(s.target):'–'}</td><td>${s.target?pct(t/s.target):'–'}</td></tr>`;}).join('')+'</table>';
+  renderMemList(M);
+
+  // ===== LELE =====
+  const Lall=S.lele.filter(x=>inRange(x.day)&&selSet.has(x.store));
+  const repeat=[...buyers].filter(b=>LO.filter(x=>x.member===b).length>1).length;
+  $('leleKpis').innerHTML=kpiHTML([
+    ['Orders 訂單數',fmt(LO.length),`${fmt(sum(L,x=>x.qty))} cards 張卡片`],
+    ['Sales 儲值金額',nt(sum(L,x=>x.total)),`Avg 平均 ${nt(LO.length?sum(L,x=>x.total)/LO.length:null)}`],
+    ['Cash paid 現金',nt(sum(L,x=>x.cash)),pct(sum(L,x=>x.total)?sum(L,x=>x.cash)/sum(L,x=>x.total):null)+' of sales'],
+    ['Points used 使用點數',fmt(pts),`${nt(pts/S.ptsPerNT)} · ${fmt(LO.filter(x=>x.points>0).length)} orders used points`],
+    ['Buyers 購買會員',fmt(buyers.size),`${fmt(repeat)} repeat 重複購買`],
+    ['Excluded 未計入',fmt(new Set(Lall.filter(x=>!x.counted).map(x=>x.order)).size),'Cancelled / expired / refunded 取消 / 逾期 / 退款'],
+  ]);
+  const lCodes=sel.filter(c=>S.lele.some(x=>x.store===c));
+  $('leleLegend').innerHTML=legendHTML(lCodes);
+  stackedDaily('cLeleDaily',days,lCodes,(d,c)=>LO.filter(x=>x.day===d&&x.store===c).length);
+  chart('cLeleHour',{type:'bar',data:{labels:[...Array(24).keys()].map(h=>pad(h)),datasets:[{data:[...Array(24).keys()].map(h=>L.filter(x=>x.hour===h).length),backgroundColor:'#5F2B83',borderRadius:3}]},
+    options:{scales:{x:{grid:noGrid},y:{beginAtZero:true,grid:gridOpts,border:{display:false},ticks:{precision:0}}},plugins:{tooltip:{callbacks:{title:i=>i[0].label+':00',label:c=>' '+c.raw+' orders 訂單'}}}}});
+  const prod={}; L.forEach(x=>{prod[x.product]=(prod[x.product]||0)+x.qty;}); const pe=Object.entries(prod).sort((a,b)=>b[1]-a[1]).slice(0,12);
+  hbar('cLeleProd',pe.map(p=>p[0]),pe.map(p=>p[1]),'#5F2B83',v=>fmt(v)+' cards 張');
+  $('leleStoreNote').textContent='Points value 點數價值 = points ÷ '+S.ptsPerNT;
+  $('leleStoreTable').innerHTML=`<table><tr><th>Store 門市</th><th>Orders 訂單</th><th>Cards 卡片</th><th>Sales 金額</th><th>Points 點數</th><th>Cash 現金</th><th>Points share 點數占比</th></tr>`+
+    sel.filter(c=>leleBy(c).length||/active/i.test(storeOf(c).status)).map(c=>{const l=leleBy(c),t=sum(l,x=>x.total),p=sum(l,x=>x.points)/S.ptsPerNT;
+      return `<tr><td><span class="dot" style="background:${storeColor(c)}"></span>${c==='OTHER'?'Other 其他':c+' '+esc(storeOf(c).zh)}</td><td>${fmt(l.filter(x=>x.hasTotal).length)}</td><td>${fmt(sum(l,x=>x.qty))}</td><td>${nt(t)}</td><td>${fmt(sum(l,x=>x.points))}</td><td>${nt(sum(l,x=>x.cash))}</td><td>${t?pct(p/t):'–'}</td></tr>`;}).join('')+
+    `<tr class="tot"><td>Total 合計</td><td>${fmt(LO.length)}</td><td>${fmt(sum(L,x=>x.qty))}</td><td>${nt(sum(L,x=>x.total))}</td><td>${fmt(pts)}</td><td>${nt(sum(L,x=>x.cash))}</td><td>${sum(L,x=>x.total)?pct(pts/S.ptsPerNT/sum(L,x=>x.total)):'–'}</td></tr></table>`;
+  const bm={}; L.forEach(x=>{const b=bm[x.member]||(bm[x.member]={id:x.member,name:x.name,o:0,t:0,p:0,stores:new Set(),last:''}); if(x.hasTotal) b.o++; b.t+=x.total; b.p+=x.points; b.stores.add(x.store); if(x.day>b.last)b.last=x.day;});
+  const top=Object.values(bm).sort((a,b)=>b.o-a.o||b.t-a.t).slice(0,15);
+  $('leleBuyers').innerHTML=`<table><tr><th>Member 會員</th><th style="text-align:left">ID</th><th>Orders 訂單</th><th>Sales 金額</th><th>Points 點數</th><th style="text-align:left">Stores 門市</th><th>Last order 最近訂單</th></tr>`+
+    top.map(b=>`<tr><td>${esc(b.name)}</td><td class="l">${esc(b.id)}</td><td>${b.o}</td><td>${nt(b.t)}</td><td>${fmt(b.p)}</td><td class="l">${[...b.stores].join(', ')}</td><td>${b.last}</td></tr>`).join('')+'</table>';
+
+  renderJoin(); renderTelecom(); renderVoucher(); renderCheck();
+}
+
+// ---------- member join (LINE@ / APP / phone cards) ----------
+const JM=['LINE','APP','PHONE'];
+const JST={LINE:['MF','DW','FN','DT','TN01'],APP:['MF','DW','FN','DT','TN01','OTHER'],PHONE:['MF','DW','FN','DT','TN01','MOBAO']};
+const JNAME={LINE:'LINE@',APP:'APP member 會員',PHONE:'Phone cards 電信卡'};
+const JTITLE={LINE:'1. XMART LINE@ MEMBER JOIN',APP:'2. XMART APP MEMBER JOIN',PHONE:'3. PHONE CARDS TOP UP USE LELE'};
+let jMetric='APP';
+function buildJoin(){
+  const J={}; JM.forEach(m=>{J[m]={}; JST[m].forEach(s=>J[m][s]={});});
+  const he=S.join.histEnd||'0000-00-00';
+  for(const [d,row] of Object.entries(S.join.hist||{})) if(d<=he) for(const [k,v] of Object.entries(row)){ const [m,st]=k.split(' '); if(J[m]&&J[m][st]&&v) J[m][st][d]=v; }
+  for(const [d,row] of Object.entries(S.join.line||{})) for(const [st,v] of Object.entries(row)) if(J.LINE[st]&&v) J.LINE[st][d]=v;
+  const mem={}, stf={}, tot={};
+  S.members.forEach(x=>{ if(!x.day||x.day<=he) return; tot[x.day]=(tot[x.day]||0)+1; (mem[x.day]=mem[x.day]||{})[x.store]=(mem[x.day][x.store]||0)+1; });
+  S.staff.forEach(x=>{ if(!x.day||x.day<=he) return; (stf[x.day]=stf[x.day]||{})[x.store]=(stf[x.day][x.store]||0)+1; });
+  new Set([...Object.keys(tot),...Object.keys(stf)]).forEach(d=>{ let sumS=0;
+    JST.APP.filter(c=>c!=='OTHER').forEach(c=>{ const v=Math.max((mem[d]||{})[c]||0,(stf[d]||{})[c]||0); if(v) J.APP[c][d]=v; sumS+=v; });
+    const o=Math.max(0,(tot[d]||0)-sumS); if(o) J.APP.OTHER[d]=o; });
+  S.lele.forEach(x=>{ if(!x.counted||!x.day||x.day<=he||!JST.PHONE.includes(x.store)) return; J.PHONE[x.store][x.day]=(J.PHONE[x.store][x.day]||0)+x.qty; });
+  S.J=J;
+}
+const jv=(m,c,d)=>((S.J&&S.J[m]&&S.J[m][c])||{})[d]||0;
+function jcum(m,c,d){ const b=((S.join.base||{})[c]||{})[m]||0, a=S.join.anchor||'0000-00-00'; let t=b;
+  for(const [day,v] of Object.entries((S.J[m]||{})[c]||{})){ if(day>a&&day<=d) t+=v; else if(day>d&&day<=a) t-=v; } return t; }
+const jtgt=(m,c)=>storeOf(c)['t'+m]||0;
+function jLastDay(){ let last=''; JM.forEach(m=>JST[m].forEach(c=>Object.keys(S.J[m][c]).forEach(d=>{ if(d>last) last=d; }))); return last; }
+function mondayOf(k){ const d=parseKey(k); return dkey(addDays(d,-((d.getDay()+6)%7))); }
+function joinTable(m,mon){
+  const days=[...Array(7).keys()].map(i=>dkey(addDays(parseKey(mon),i))); const prev=dkey(addDays(parseKey(mon),-1));
+  const wd=['一','二','三','四','五','六','日'];
+  let T={t:0,l:0,d:Array(7).fill(0),c:0};
+  const rows=JST[m].map(c=>{ const t=(c==='OTHER'||c==='MOBAO')?null:jtgt(m,c); const l=jcum(m,c,prev); const dv=days.map(d=>jv(m,c,d)); const cu=l+dv.reduce((a,b)=>a+b,0);
+    T.t+=t||0; T.l+=l; dv.forEach((v,i)=>T.d[i]+=v); T.c+=cu;
+    const nm=c==='OTHER'?'其他 OTHER':c+' '+storeOf(c).zh;
+    return `<tr><td><span class="dot" style="background:${storeColor(c)}"></span>${esc(nm)}</td><td>${t==null?'-':fmt(t)}</td><td>${fmt(l)}</td>${dv.map(v=>`<td>${v?fmt(v):'<span class="dash">-</span>'}</td>`).join('')}<td><b>${fmt(cu)}</b></td><td>${t?pct(cu/t):'-'}</td><td>${t==null?'-':fmt(t-cu)}</td></tr>`; }).join('');
+  return `<h3 style="margin:12px 0 6px;font-size:13.5px;color:var(--brand)">${JTITLE[m]}</h3><table><tr><th>Store</th><th>門市人數 目標客群</th><th>Last Update</th>${days.map((d,i)=>`<th>${+d.slice(5,7)}/${+d.slice(8)}<span class="zh">${wd[i]}</span></th>`).join('')}<th>累積加入</th><th>達成率</th><th>未達標人數</th></tr>${rows}
+    <tr class="tot"><td>TOTAL</td><td>${fmt(T.t)}</td><td>${fmt(T.l)}</td>${T.d.map(v=>`<td>${v?fmt(v):'-'}</td>`).join('')}<td>${fmt(T.c)}</td><td>${T.t?pct(T.c/T.t):'-'}</td><td>${fmt(T.t-T.c)}</td></tr></table>`;
+}
+function joinTotals(m,d,codes){ codes=codes||JST[m]; let c=0,t=0; codes.forEach(x=>{ c+=jcum(m,x,d); if(x!=='OTHER'&&x!=='MOBAO') t+=jtgt(m,x); }); return {c,t}; }
+function renderJoin(){
+  if(!S.J) return;
+  const last=jLastDay(); if(!last) return;
+  const sel=$('jWeek'); const cur=sel.value; const first=mondayOf(Object.keys(S.join.hist||{}).sort()[0]||last);
+  const mons=[]; for(let d=parseKey(mondayOf(last)); dkey(d)>=first; d=addDays(d,-7)) mons.push(dkey(d));
+  sel.innerHTML=mons.map(m=>`<option value="${m}">${niceDate(m)} – ${niceDate(dkey(addDays(parseKey(m),6)))}</option>`).join('');
+  const dflt=(parseKey(last).getDay()===1&&mons.length>1)?mons[1]:mons[0]; // on a Monday show the week that just ended
+  sel.value=mons.includes(cur)?cur:dflt;
+  const mon=sel.value, sun=dkey(addDays(parseKey(mon),6)), end=sun<last?sun:last;
+  $('jWeekTitle').innerHTML=`WEEK (${+mon.slice(5,7)}/${+mon.slice(8)}~${+sun.slice(5,7)}/${+sun.slice(8)}) PROGRESS UPDATE <span class="zh">每週進度</span>`;
+  $('joinKpis').innerHTML=kpiHTML(JM.map(m=>{ const T=joinTotals(m,sun); const wk=JST[m].reduce((a,c)=>a+[...Array(7).keys()].reduce((b,i)=>b+jv(m,c,dkey(addDays(parseKey(mon),i))),0),0);
+    return [JNAME[m]+' 累積',fmt(T.c),`${pct(T.t?T.c/T.t:null)} of ${fmt(T.t)} · +${fmt(wk)} this week 本週 · ${fmt(T.t-T.c)} to go 未達標`]; }));
+  $('joinTables').innerHTML=JM.map(m=>joinTable(m,mon)).join('');
+  // charts use global date range and store chips
+  const days=rangeDays(); const selS=new Set(selStores()); const codes=JST[jMetric].filter(c=>selS.has(c));
+  $('jDailyTitle').innerHTML=`${JNAME[jMetric]} per day <span class="zh">每日新增</span>`; $('jCumTitle').innerHTML=`${JNAME[jMetric]} total vs target <span class="zh">累積與目標</span>`;
+  $('jLegend').innerHTML=legendHTML(codes);
+  stackedDaily('cJoinDaily',days,codes,(d,c)=>jv(jMetric,c,d));
+  const tg=codes.reduce((a,c)=>a+((c==='OTHER'||c==='MOBAO')?0:jtgt(jMetric,c)),0);
+  chart('cJoinCum',{type:'line',data:{labels:days.map(d=>d.slice(5)),datasets:[
+      {label:'Total 累積',data:days.map(d=>codes.reduce((a,c)=>a+jcum(jMetric,c,d),0)),borderColor:'#5F2B83',backgroundColor:'#5F2B83',borderWidth:2,pointRadius:0,pointHoverRadius:5,tension:0},
+      {label:'Target 目標',data:days.map(()=>tg),borderColor:'#9A93A4',borderDash:[6,4],borderWidth:1.5,pointRadius:0}]},
+    options:{scales:{x:{grid:noGrid},y:{beginAtZero:true,grid:gridOpts,border:{display:false},ticks:{precision:0}}},interaction:{mode:'index',intersect:false}}});
+}
+
+function renderMemList(M){
+  const q=($('memSearch').value||'').toLowerCase();
+  const rows=M.filter(x=>!q||[x.name,x.id,x.email].join(' ').toLowerCase().includes(q)).sort((a,b)=>(b.date||0)-(a.date||0));
+  $('memList').innerHTML=`<table><tr><th>Registered 註冊</th><th style="text-align:left">Name 姓名</th><th style="text-align:left">ID</th><th style="text-align:left">Linked 綁定</th><th style="text-align:left">Store 門市</th><th>Points 點數</th><th style="text-align:left">Status 狀態</th></tr>`+
+    rows.slice(0,300).map(x=>`<tr><td>${x.date?x.day+' '+pad(x.date.getHours())+':'+pad(x.date.getMinutes()):'–'}</td><td class="l">${esc(x.name)}</td><td class="l">${esc(x.id)}</td><td class="l">${esc(x.linked)}</td><td class="l">${x.store==='OTHER'?'<span class="dash">Other 其他</span>':x.store}</td><td>${fmt(x.points)}</td><td class="l">${esc(x.status)}</td></tr>`).join('')+'</table>'+
+    (rows.length>300?`<p class="note">Showing 300 of ${rows.length} 顯示前 300 筆</p>`:'');
+}
+
+function periods(){
+  const m=new Map(); (S.periodInfo||[]).forEach((x,i)=>{ if(S.voucher.some(v=>v.period===x.p)||S.plog.some(v=>v.period===x.p)) m.set(x.p,{p:x.p,start:x.start,end:x.end,i:-100+i}); });
+  S.voucher.forEach((x,i)=>{ if(!m.has(x.period)) m.set(x.period,{p:x.period,start:x.start,end:x.end,i}); const o=m.get(x.period); if(!o.start&&x.start)o.start=x.start; if(!o.end&&x.end)o.end=x.end; });
+  return [...m.values()].sort((a,b)=>(a.start&&b.start)?a.start-b.start:(a.start?1:b.start?-1:a.i-b.i));
+}
+function renderVoucher(){
+  const ps=periods(); const sel=$('vPeriod'); const cur=sel.value;
+  sel.innerHTML=ps.map(p=>`<option>${esc(p.p)}</option>`).join('');
+  if(ps.some(p=>p.p===cur)) sel.value=cur; else if(ps.length) sel.value=ps[ps.length-1].p;
+  const P=ps.find(p=>p.p===sel.value);
+  if(!P){ $('vouKpis').innerHTML='<div class="kpi"><div class="l">No voucher data 無兌換資料</div></div>'; renderPlog(null); return; }
+  $('vRange').textContent=(P.start?niceDate(dkey(P.start)):'(start not set 未填)')+' – '+(P.end?niceDate(dkey(P.end)):'(end not set 未填)');
+  const sum=(a,f)=>a.reduce((t,x)=>t+f(x),0);
+  const V=S.voucher.filter(x=>x.period===P.p&&x.vq>0).map(x=>{const i=pinfo(x.pcode);return {...x,price:i.price,cost:i.cost,big:i.big,mid:i.mid,known:i.known,pay:x.vq*i.cost,val:x.vq*i.price};});
+  const present=S.stores.map(s=>s.code).filter(c=>V.some(x=>x.store===c));
+  const bSel=$('vBranch'), bCur=bSel.value; bSel.innerHTML=`<option value="">All branches 全部門市</option>`+present.map(c=>`<option value="${c}">${c} ${esc(storeOf(c).zh)}</option>`).join(''); bSel.value=present.includes(bCur)?bCur:'';
+  const cats=[...new Set(V.map(x=>x.big))].sort(); const cSel=$('vCat'), cCur=cSel.value; cSel.innerHTML=`<option value="">All categories 全部分類</option>`+cats.map(c=>`<option>${esc(c)}</option>`).join(''); cSel.value=cats.includes(cCur)?cCur:'';
+  const B=bSel.value, C=cSel.value;
+  const VC=V.filter(x=>!C||x.big===C), F=VC.filter(x=>!B||x.store===B);
+  const grp=(a,kf)=>{const m=new Map(); a.forEach(x=>{const k=kf(x); const g=m.get(k)||{k,q:0,pay:0,val:0,rows:[]}; g.q+=x.vq; g.pay+=x.pay; g.val+=x.val; g.rows.push(x); m.set(k,g);}); return [...m.values()].sort((a,b)=>b.q-a.q||b.val-a.val);};
+  const vq=sum(F,x=>x.vq), pay=sum(F,x=>x.pay), val=sum(F,x=>x.val);
+  const byStore=grp(VC,x=>x.store), top=byStore[0];
+  const L=S.plog.filter(x=>x.period===P.p), red=L.filter(x=>x.kind==='Voucher 兌換券'||x.kind==='LELE 商城');
+  $('vouKpis').innerHTML=kpiHTML([
+    ['Vouchers used 兌換券使用數',fmt(vq),B?`${B} ${esc(storeOf(B).zh)}`:'all branches 全部門市'],
+    ['Budget used 成本支出',nt(pay),`what the products cost us (成本 × ${S.costX})`],
+    ['What we lose 損失售價',nt(val),'what customers would normally pay (售價)'],
+    ['Products 兌換品項',fmt(new Set(F.map(x=>x.pcode)).size),`${fmt(F.length)} branch × product lines`],
+    ['Top branch 最多門市',top?`${top.k} ${esc(storeOf(top.k).zh)}`:'–',top?`${fmt(top.q)} vouchers · ${pct(vq?top.q/sum(byStore,g=>g.q):null)}`:''],
+    ['Points redeemed (log) 點數兌換',fmt(sum(red,x=>x.pts)),`${fmt(red.length)} transactions · all branches`],
+  ]);
+  $('vStoreNote').textContent=`Only branches in ${P.p} · ${C?C:'all categories 全部分類'}`;
+  chart('cVouStore',{type:'bar',data:{labels:byStore.map(g=>g.k+' '+storeOf(g.k).zh),datasets:[{data:byStore.map(g=>g.q),backgroundColor:byStore.map(g=>B&&g.k!==B?'#D9D3E0':storeColor(g.k)),borderRadius:4,maxBarThickness:24}]},
+    options:{indexAxis:'y',scales:{x:{beginAtZero:true,grid:gridOpts,border:{display:false},ticks:{precision:0}},y:{grid:noGrid}},plugins:{tooltip:{callbacks:{label:c=>' '+fmt(c.raw)+' vouchers · cost '+nt(byStore[c.dataIndex].pay)+' · price '+nt(byStore[c.dataIndex].val)}}}}});
+  const tq=sum(byStore,g=>g.q);
+  $('vStoreTable').innerHTML=`<table><tr><th>Branch 門市</th><th>Vouchers 兌換</th><th>Budget used 成本</th><th>What we lose 售價</th><th>Share 占比</th></tr>`+
+    byStore.map(g=>`<tr${B===g.k?' style="background:var(--brand-soft)"':''}><td><span class="dot" style="background:${storeColor(g.k)}"></span>${g.k} ${esc(storeOf(g.k).zh)}</td><td>${fmt(g.q)}</td><td>${nt(g.pay)}</td><td>${nt(g.val)}</td><td>${pct(tq?g.q/tq:null)}</td></tr>`).join('')+
+    `<tr class="tot"><td>Total 合計</td><td>${fmt(tq)}</td><td>${nt(sum(byStore,g=>g.pay))}</td><td>${nt(sum(byStore,g=>g.val))}</td><td>100%</td></tr></table>`;
+  const byCat=grp(F,x=>C?x.mid:x.big);
+  chart('cVouCat',{type:'bar',data:{labels:byCat.slice(0,10).map(g=>g.k),datasets:[{data:byCat.slice(0,10).map(g=>g.q),backgroundColor:'#5F2B83',borderRadius:4,maxBarThickness:20}]},
+    options:{indexAxis:'y',scales:{x:{beginAtZero:true,grid:gridOpts,border:{display:false},ticks:{precision:0}},y:{grid:noGrid,ticks:{callback:function(v){const t=this.getLabelForValue(v);return t.length>26?t.slice(0,25)+'…':t;}}}},plugins:{tooltip:{callbacks:{label:c=>' '+fmt(c.raw)+' vouchers'}}}}});
+  $('vCatTable').innerHTML=`<table><tr><th>${C?'Sub-category 中分類':'Category 大分類'}</th><th>Vouchers 兌換</th><th>Budget used 成本</th><th>What we lose 售價</th><th>Share 占比</th></tr>`+
+    byCat.map(g=>`<tr><td>${esc(g.k)}</td><td>${fmt(g.q)}</td><td>${nt(g.pay)}</td><td>${nt(g.val)}</td><td>${pct(vq?g.q/vq:null)}</td></tr>`).join('')+'</table>';
+  const q=($('vSearch').value||'').toLowerCase();
+  const byProd=grp(F,x=>x.pcode).filter(g=>!q||(g.rows[0].product+' '+g.k).toLowerCase().includes(q));
+  const unk=F.filter(x=>!x.known);
+  $('vList').innerHTML=`<table><tr><th>#</th><th style="text-align:left">Product 商品</th><th style="text-align:left">Branches 門市</th><th>Vouchers 兌換</th><th>Price 售價</th><th>Unit cost 成本</th><th>Budget used 成本支出</th><th>What we lose 損失售價</th></tr>`+
+    byProd.map((g,i)=>{const r0=g.rows[0];return `<tr><td>${i+1}</td><td class="l">${esc(String(r0.product).replace(/^\(單\)/,''))}<br><span class="dash" style="font-size:11.5px">${esc(g.k)} · ${esc(r0.mid)}</span></td><td class="l">${g.rows.map(x=>x.store+' '+x.vq).join(', ')}</td><td><b>${fmt(g.q)}</b></td><td>${r0.price?fmt(r0.price):'<span class="dash">–</span>'}</td><td>${r0.cost?r0.cost.toFixed(1):'<span class="dash">–</span>'}</td><td>${nt(g.pay)}</td><td>${nt(g.val)}</td></tr>`;}).join('')+
+    `<tr class="tot"><td></td><td class="l">Total 合計</td><td></td><td>${fmt(sum(byProd,g=>g.q))}</td><td></td><td></td><td>${nt(sum(byProd,g=>g.pay))}</td><td>${nt(sum(byProd,g=>g.val))}</td></tr></table>`+
+    (unk.length?`<p class="note" style="margin-top:6px">⚠ ${unk.length} product(s) not in Products 商品資料 (no price / cost): ${[...new Set(unk.map(x=>x.pcode))].map(esc).join(', ')}</p>`:'');
+  $('vTopBranch').innerHTML=`<table><tr><th>Branch 門市</th><th style="text-align:left">Top products (vouchers) 熱門商品</th></tr>`+
+    byStore.map(g=>`<tr><td><span class="dot" style="background:${storeColor(g.k)}"></span>${g.k} ${esc(storeOf(g.k).zh)}</td><td class="l" style="white-space:normal">${g.rows.sort((a,b)=>b.vq-a.vq).slice(0,4).map(x=>esc(String(x.product).replace(/^\(單\)/,''))+' <span class="dash">('+x.vq+')</span>').join('<br>')}</td></tr>`).join('')+'</table>';
+  const allCodes=S.stores.map(s=>s.code).filter(c=>S.voucher.some(x=>x.store===c));
+  $('vMatrix').innerHTML=`<table><tr><th>Month 月份</th>${allCodes.map(c=>`<th>${c}</th>`).join('')}<th>Total 合計</th><th>Cost 成本</th><th>Price 售價</th></tr>`+
+    ps.map(p=>{const pv=S.voucher.filter(x=>x.period===p.p); return `<tr${p.p===P.p?' style="background:var(--brand-soft)"':''}><td>${esc(p.p)}</td>`+
+      allCodes.map(c=>{const r=pv.filter(x=>x.store===c); return `<td>${r.length?fmt(sum(r,x=>x.vq)):'<span class="dash">—</span>'}</td>`;}).join('')+
+      `<td><b>${fmt(sum(pv,x=>x.vq))}</b></td><td>${nt(sum(pv,x=>x.vq*pinfo(x.pcode).cost))}</td><td>${nt(sum(pv,x=>x.vq*pinfo(x.pcode).price))}</td></tr>`;}).join('')+'</table>';
+  renderPlog(P.p);
+}
+function renderPlog(period){
+  const L=S.plog.filter(x=>x.period===period); const sum=(a,f)=>a.reduce((t,x)=>t+f(x),0);
+  if(!L.length){ $('logKpis').innerHTML='<div class="kpi"><div class="l">No points log for this month 本月無點數紀錄</div><div class="s">Paste it in 7 Points Log 點數紀錄</div></div>'; $('logTop').innerHTML=''; chart('cLogType',{type:'bar',data:{labels:[],datasets:[]}}); return; }
+  const by=k=>L.filter(x=>x.kind===k), VO=by('Voucher 兌換券'), LE=by('LELE 商城'), H=by('LELE held 暫扣'), RV=by('Reversed 退回'), EA=by('Earn 獲得');
+  const red=sum(VO,x=>x.pts)+sum(LE,x=>x.pts);
+  $('logKpis').innerHTML=kpiHTML([
+    ['Points redeemed 已兌換點數',fmt(red),`${fmt(VO.length+LE.length)} transactions · = ${nt(red/S.ptsPerNT)}`],
+    ['Voucher claims in app 兌換券',fmt(VO.length),`${fmt(sum(VO,x=>x.pts))} points · ${pct(red?sum(VO,x=>x.pts)/red:null)}`],
+    ['LELE marketplace LELE 商城',fmt(sum(LE,x=>x.pts)),`${fmt(LE.length)} orders · ${pct(red?sum(LE,x=>x.pts)/red:null)}`],
+    ['Held 暫扣',fmt(sum(H,x=>x.pts)),`${fmt(H.length)} transactions`],
+    ['Reversed 退回',fmt(sum(RV,x=>x.pts)),`${fmt(RV.length)} transactions`],
+    ['Check-in / earn 簽到',fmt(EA.length),'transactions'],
+  ]);
+  const types=[['Voucher 兌換券',VO],['LELE 商城',LE],['LELE held 暫扣',H],['Reversed 退回',RV]];
+  chart('cLogType',{type:'bar',data:{labels:types.map(t=>t[0]),datasets:[{data:types.map(t=>sum(t[1],x=>x.pts)),backgroundColor:['#5F2B83','#f47230','#9A93A4','#C8333C'],borderRadius:4,maxBarThickness:26}]},
+    options:{indexAxis:'y',scales:{x:{beginAtZero:true,grid:gridOpts,border:{display:false}},y:{grid:noGrid}},plugins:{tooltip:{callbacks:{label:c=>' '+fmt(c.raw)+' points · '+types[c.dataIndex][1].length+' transactions'}}}}});
+  const m=new Map(); VO.forEach(x=>{const g=m.get(x.vname)||{n:0,p:0}; g.n++; g.p+=x.pts; m.set(x.vname,g);});
+  const top=[...m.entries()].sort((a,b)=>b[1].n-a[1].n||b[1].p-a[1].p).slice(0,15);
+  $('logTop').innerHTML=`<table><tr><th>#</th><th style="text-align:left">Voucher 兌換券</th><th>Claims 次數</th><th>Points 點數</th><th>Avg points 平均</th></tr>`+
+    top.map(([k,g],i)=>`<tr><td>${i+1}</td><td class="l" style="white-space:normal">${esc(k)}</td><td>${fmt(g.n)}</td><td>${fmt(g.p)}</td><td>${fmt(g.p/g.n)}</td></tr>`).join('')+'</table>';
+}
+function necWeeks(){ const m=new Map(); S.nec.forEach(x=>{ if(!m.has(x.sk)) m.set(x.sk,{sk:x.sk,ek:x.ek,start:x.start,end:x.end,label:x.week}); }); return [...m.values()].sort((a,b)=>a.sk<b.sk?-1:1); }
+function telCells(weeks){
+  weeks=weeks||necWeeks(); const out=[];
+  const codes=S.stores.filter(s=>s.nec||S.nec.some(x=>x.store===s.code)).map(s=>s.code);
+  weeks.forEach(w=>codes.forEach(c=>{ const n=S.nec.filter(x=>x.store===c&&x.sk===w.sk); const o=S.lele.filter(x=>x.counted&&x.store===c&&x.day&&x.day>=w.sk&&x.day<=w.ek);
+    out.push({store:c,sk:w.sk,label:w.label,nec:n.length?n.reduce((a,x)=>a+x.qty,0):null,necAmt:n.reduce((a,x)=>a+x.amt,0),cms:o.reduce((a,x)=>a+x.qty,0),cmsAmt:o.reduce((a,x)=>a+x.total,0)}); }));
+  return out;
+}
+function renderTelecom(){
+  const ws=necWeeks(); const f=$('wFrom'), t=$('wTo'); const cf=f.value, ct=t.value;
+  const opts=ws.map(w=>`<option value="${w.sk}">${esc(w.label)}</option>`).join(''); f.innerHTML=opts; t.innerHTML=opts;
+  if(!ws.length){ $('telKpis').innerHTML='<div class="kpi"><div class="l">No NEC data 無 NEC 資料</div><div class="s">Paste NEC weeks into the store sheets (30002 MF …) 請貼上 NEC 資料</div></div>'; $('telMatrix').innerHTML=''; $('telProducts').innerHTML=''; return; }
+  f.value=ws.some(w=>w.sk===cf)?cf:ws[Math.max(0,ws.length-8)].sk; t.value=ws.some(w=>w.sk===ct)?ct:ws[ws.length-1].sk;
+  if(f.value>t.value){ const x=f.value; f.value=t.value; t.value=x; }
+  const W=ws.filter(w=>w.sk>=f.value&&w.sk<=t.value); const sel=new Set(selStores());
+  const cells=telCells(W).filter(c=>sel.has(c.store)); const codes=[...new Set(cells.map(c=>c.store))];
+  const sum=(a,fn)=>a.reduce((s,x)=>s+fn(x),0);
+  const nQ=sum(cells,c=>c.nec||0), cQ=sum(cells,c=>c.cms), nA=sum(cells,c=>c.necAmt), cA=sum(cells,c=>c.cmsAmt);
+  const flags=cells.filter(c=>c.nec!=null&&c.cms>c.nec).length, missing=cells.filter(c=>c.nec==null).length;
+  $('telKpis').innerHTML=kpiHTML([
+    ['NEC cards (net) NEC 淨數量',fmt(nQ),`${W.length} week(s) 週 · ${W[0].sk} ~ ${W[W.length-1].ek}`],
+    ['CMS cards (LELE) CMS 數量',fmt(cQ),'Counted LELE orders 有效訂單'],
+    ['CMS ÷ NEC LELE 占比',pct(nQ?cQ/nQ:null),'Share of POS card sales through LELE'],
+    ['NEC sales NEC 銷售額',nt(nA),`CMS ${nt(cA)}`],
+    ['Check 需檢查',fmt(flags+missing),`${flags} CMS>NEC · ${missing} NEC missing 缺資料`],
+  ]);
+  chart('cTelWeek',{type:'bar',data:{labels:W.map(w=>w.sk.slice(5)+'~'+w.ek.slice(5)),datasets:[
+      {label:'NEC',data:W.map(w=>sum(cells.filter(c=>c.sk===w.sk),c=>c.nec||0)),backgroundColor:'#5F2B83',borderRadius:3,maxBarThickness:22},
+      {label:'CMS',data:W.map(w=>sum(cells.filter(c=>c.sk===w.sk),c=>c.cms)),backgroundColor:'#f47230',borderRadius:3,maxBarThickness:22}]},
+    options:{scales:{x:{grid:noGrid},y:{beginAtZero:true,grid:gridOpts,border:{display:false},ticks:{precision:0}}},interaction:{mode:'index',intersect:false},
+      plugins:{tooltip:{callbacks:{footer:it=>{const n=it[0]?.raw||0,c=it[1]?.raw||0;return 'CMS ÷ NEC '+pct(n?c/n:null);}}}}}});
+  const lo=W[0].sk, hi=W[W.length-1].ek;
+  const necRows=S.nec.filter(x=>sel.has(x.store)&&x.sk>=lo&&x.sk<=W[W.length-1].sk);
+  const cmsRows=S.lele.filter(x=>x.counted&&sel.has(x.store)&&x.day&&x.day>=lo&&x.day<=hi&&codes.includes(x.store));
+  const prod={}; const add=(name,k,q,a)=>{const ck=cardKey(name); const o=prod[ck.key]||(prod[ck.key]={key:ck.key,carrier:ck.carrier,nq:0,cq:0,na:0,ca:0}); o[k+'q']+=q; o[k+'a']+=a;};
+  necRows.forEach(x=>add(x.product,'n',x.qty,x.amt)); cmsRows.forEach(x=>add(x.product,'c',x.qty,x.total));
+  const car={}; Object.values(prod).forEach(p=>{const o=car[p.carrier]||(car[p.carrier]={n:0,c:0}); o.n+=p.nq; o.c+=p.cq;});
+  const ce=Object.entries(car).sort((a,b)=>b[1].n-a[1].n);
+  chart('cTelCarrier',{type:'bar',data:{labels:ce.map(e=>e[0]),datasets:[{label:'NEC',data:ce.map(e=>e[1].n),backgroundColor:'#5F2B83',borderRadius:3,maxBarThickness:16},{label:'CMS',data:ce.map(e=>e[1].c),backgroundColor:'#f47230',borderRadius:3,maxBarThickness:16}]},
+    options:{indexAxis:'y',scales:{x:{beginAtZero:true,grid:gridOpts,border:{display:false},ticks:{precision:0}},y:{grid:noGrid}},interaction:{mode:'index',intersect:false}}});
+  const cell=c=>{ if(!c) return '<td class="dash">–</td><td></td><td></td>'; const red=c.nec!=null&&c.cms>c.nec;
+    return `<td>${c.nec==null?'<span class="dash">—</span>':fmt(c.nec)}</td><td${red?' style="color:var(--bad);font-weight:700"':''}>${fmt(c.cms)}</td><td style="color:var(--muted)">${c.nec?pct(c.cms/c.nec):'–'}</td>`; };
+  $('telMatrix').innerHTML=`<table><tr><th>Week 週次</th>${codes.map(c=>`<th>${c} NEC</th><th>${c} CMS</th><th>%</th>`).join('')}<th>Total NEC</th><th>Total CMS</th><th>%</th></tr>`+
+    W.map(w=>{const rc=cells.filter(c=>c.sk===w.sk); const n=sum(rc,c=>c.nec||0), cm=sum(rc,c=>c.cms);
+      return `<tr><td>${esc(w.label)}</td>${codes.map(c=>cell(rc.find(x=>x.store===c))).join('')}<td><b>${fmt(n)}</b></td><td><b>${fmt(cm)}</b></td><td>${pct(n?cm/n:null)}</td></tr>`;}).join('')+
+    `<tr class="tot"><td>Total 合計</td>${codes.map(c=>{const rc=cells.filter(x=>x.store===c),n=sum(rc,x=>x.nec||0),cm=sum(rc,x=>x.cms);return `<td>${fmt(n)}</td><td>${fmt(cm)}</td><td>${pct(n?cm/n:null)}</td>`;}).join('')}<td>${fmt(nQ)}</td><td>${fmt(cQ)}</td><td>${pct(nQ?cQ/nQ:null)}</td></tr></table>`;
+  const pl=Object.values(prod).sort((a,b)=>b.nq-a.nq||b.cq-a.cq);
+  $('telProducts').innerHTML=`<table><tr><th>Card type 卡片類型</th><th>NEC qty 數量</th><th>CMS qty 數量</th><th>CMS ÷ NEC</th><th>NEC sales 銷售額</th><th>CMS sales 銷售額</th></tr>`+
+    pl.map(p=>`<tr><td>${esc(p.key)}</td><td>${fmt(p.nq)}</td><td${p.cq>p.nq?' style="color:var(--bad);font-weight:700"':''}>${fmt(p.cq)}</td><td>${p.nq?pct(p.cq/p.nq):'–'}</td><td>${nt(p.na)}</td><td>${nt(p.ca)}</td></tr>`).join('')+'</table>';
+}
+
+function renderCheck(){
+  const span=(arr)=>{const d=arr.map(x=>x.day).filter(Boolean).sort(); return d.length?d[0]+' ~ '+d[d.length-1]:'–';};
+  const gaps=(arr)=>{const d=[...new Set(arr.map(x=>x.day).filter(Boolean))].sort(); if(d.length<2) return []; const out=[]; let c=parseKey(d[0]); const e=parseKey(d[d.length-1]); const s=new Set(d);
+    while(c<=e){ if(!s.has(dkey(c))) out.push(dkey(c)); c=addDays(c,1);} return out;};
+  const ps=periods();
+  $('chkCov').innerHTML=`<table><tr><th>Dataset 資料</th><th>Rows 筆數</th><th style="text-align:left">Date span 日期範圍</th></tr>
+    <tr><td>Member list 會員名單</td><td>${fmt(S.members.length)}</td><td class="l">${span(S.members)}</td></tr>
+    <tr><td>Staff referrals 店員推薦</td><td>${fmt(S.staff.length)}</td><td class="l">${span(S.staff)}</td></tr>
+    <tr><td>Weekly report history 週報歷史</td><td>${fmt(Object.keys(S.join.hist||{}).length)} days</td><td class="l">up to 至 ${S.join.histEnd||'–'} · totals counted from 累積起點 ${S.join.anchor||'–'}</td></tr>
+    <tr><td>LELE orders 訂單</td><td>${fmt(S.lele.length)}</td><td class="l">${span(S.lele)}</td></tr>
+    <tr><td>NEC telecom rows 電信卡</td><td>${fmt(S.nec.length)}</td><td class="l">${necWeeks().length} week(s) 週: ${necWeeks().length?necWeeks()[0].sk+' ~ '+necWeeks().slice(-1)[0].ek:'–'}</td></tr>
+    <tr><td>Voucher rows 兌換資料</td><td>${fmt(S.voucher.length)}</td><td class="l">${ps.length} period(s) 期間: ${ps.map(p=>esc(p.p)).join(', ')}</td></tr></table>
+    <p class="note" style="margin-top:8px">Source 來源: ${esc(S.source)} · loaded ${S.loadedAt?S.loadedAt.toLocaleString():''}</p>`;
+  const iss=[];
+  const unm=[...new Set(S.lele.filter(x=>x.store==='OTHER'&&String(x.storeRaw).trim()).map(x=>x.storeRaw))]; if(unm.length) iss.push(['warn',`LELE store names not in Stores sheet 未對應門市: ${unm.map(esc).join(', ')}`]);
+  const unv=[...new Set(S.voucher.filter(x=>x.store==='OTHER').map(x=>x.posCode+' '+x.storeRaw))]; if(unv.length) iss.push(['warn',`Voucher store codes not mapped 兌換門市未對應: ${unv.map(esc).join(', ')}`]);
+  const unmm=[...new Set(S.members.filter(x=>x.store==='OTHER'&&String(x.storeRaw).trim()).map(x=>x.storeRaw))]; if(unmm.length) iss.push(['warn',`Member acquisition stores not mapped 會員門市未對應: ${unmm.map(esc).join(', ')}`]);
+  const g1=gaps(S.members), g2=gaps(S.lele);
+  if(g1.length) iss.push(['warn',`Days with no new members (paste missing?) 無新會員日期: ${g1.slice(0,20).join(', ')}${g1.length>20?' …':''}`]);
+  if(g2.length) iss.push(['warn',`Days with no LELE orders (paste missing?) 無訂單日期: ${g2.slice(0,20).join(', ')}${g2.length>20?' …':''}`]);
+  const nd=S.members.filter(x=>!x.day).length; if(nd) iss.push(['warn',`${nd} member rows with unreadable date 日期無法辨識`]);
+  const np=ps.filter(p=>!p.start||!p.end).map(p=>p.p); if(np.length) iss.push(['warn',`Voucher periods without start/end date 期間未填日期: ${np.map(esc).join(', ')}`]);
+  if(S.join.histEnd&&S.J){ const last=jLastDay(); const he=S.join.histEnd; const miss=[], missM=[];
+    for(let d=addDays(parseKey(he),1); dkey(d)<=last; d=addDays(d,1)){ const k=dkey(d); if(!(S.join.line||{})[k]||!Object.values(S.join.line[k]).some(v=>v!=='')) miss.push(k);
+      if(!S.members.some(x=>x.day===k)) missM.push(k); }
+    if(miss.length) iss.push(['warn',`LINE@ not typed yet for 尚未輸入 LINE@: ${miss.join(', ')}`]);
+    if(missM.length) iss.push(['warn',`No member list rows for 無會員名單資料: ${missM.join(', ')}`]); }
+  const nw=necWeeks(); S.stores.filter(s=>s.nec&&/active/i.test(s.status)).forEach(s=>{ const have=new Set(S.nec.filter(x=>x.store===s.code).map(x=>x.sk)); const miss=nw.filter(w=>!have.has(w.sk)).map(w=>w.label);
+    if(miss.length) iss.push(['warn',`NEC weeks missing for ${s.code} ${esc(s.zh)} NEC 缺週: ${miss.map(esc).join(', ')}`]); });
+  const over=telCells().filter(c=>c.nec!=null&&c.cms>c.nec).map(c=>`${c.store} ${c.label} (CMS ${c.cms} > NEC ${c.nec})`); if(over.length) iss.push(['warn',`CMS higher than NEC CMS 大於 NEC: ${over.map(esc).join('; ')}`]);
+  const exc=S.lele.filter(x=>!x.counted).length; if(exc) iss.push(['ok',`${exc} cancelled / expired / refunded LELE rows excluded 已排除取消 / 逾期 / 退款`]);
+  if(!iss.length) iss.push(['ok','No issues found 無異常']);
+  $('chkIssues').innerHTML=iss.map(([t,m])=>`<p style="margin:0 0 8px"><span class="pill ${t==='ok'?'okpill':'warnpill'}">${t==='ok'?'OK':'Check 檢查'}</span> ${m}</p>`).join('');
+}
+
+// ---------- loading ----------
+async function readFile(f){ const buf=await f.arrayBuffer(); const isCsv=/\.csv$/i.test(f.name);
+  return isCsv? XLSX.read(new TextDecoder('utf-8').decode(buf).replace(/^﻿/,''),{type:'string',raw:false}) : XLSX.read(buf,{type:'array',cellDates:true}); }
+async function loadFiles(files){
+  const msgs=[]; const arr=[...files];
+  // a workbook replaces everything; raw exports are merged on top
+  arr.sort((a,b)=>(/\.csv$/i.test(a.name)?1:0)-(/\.csv$/i.test(b.name)?1:0));
+  for(const f of arr){ try{ const wb=await readFile(f); const isWb=wb.SheetNames.some(n=>/settings|設定/i.test(n)); msgs.push(f.name+' → '+ingestWorkbook(wb,f.name,isWb)); }catch(e){ msgs.push(f.name+' ✕ '+e.message); } }
+  S.source=msgs.join(' | '); S.loadedAt=new Date(); afterLoad();
+}
+function parseCSV(t){ const rows=[]; let row=[], v='', q=false;
+  for(let i=0;i<t.length;i++){ const c=t[i];
+    if(q){ if(c==='"'){ if(t[i+1]==='"'){ v+='"'; i++; } else q=false; } else v+=c; }
+    else if(c==='"') q=true; else if(c===','){ row.push(v); v=''; } else if(c==='\n'||c==='\r'){ if(c==='\r'&&t[i+1]==='\n') i++; row.push(v); rows.push(row); row=[]; v=''; } else v+=c; }
+  if(v!==''||row.length){ row.push(v); rows.push(row); } return rows; }
+async function loadSheet(){
+  const got=await Promise.all(SHEET_TABS.map(async n=>{
+    const r=await fetch(`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&headers=0&sheet=${encodeURIComponent(n)}&_=${Date.now()}`);
+    if(!r.ok) throw new Error(n+' '+r.status); const a=parseCSV(await r.text()); while(a.length&&a[0].every(c=>!String(c).trim())) a.shift(); return [n,a]; }));
+  const wb={SheetNames:[],Sheets:{}}; got.forEach(([n,a])=>{ if(a.length){ wb.SheetNames.push(n); wb.Sheets[n]=XLSX.utils.aoa_to_sheet(a); } });
+  if(!wb.Sheets['Settings 設定']) throw new Error('Settings tab not found');
+  return wb;
+}
+async function loadDefault(){
+  if(SHEET_ID){ try{ $('srcline').textContent='Loading from Google Sheet… 從 Google 試算表載入中…'; const wb=await loadSheet(); S.members=[];S.lele=[];S.voucher=[];S.nec=[];S.staff=[];S.plog=[];
+      ingestWorkbook(wb,'Google Sheet',true); S.source='● Live Google Sheet 即時試算表'; S.loadedAt=new Date(); afterLoad(); return; }
+    catch(e){ console.warn('Google Sheet not readable, using the Excel file',e); } }
+  try{ const r=await fetch(DATA_URL+'?t='+Date.now(),{cache:'no-store'}); if(!r.ok) throw new Error(r.status);
+    const wb=XLSX.read(await r.arrayBuffer(),{type:'array',cellDates:true}); S.members=[];S.lele=[];S.voucher=[];
+    S.members=[];S.lele=[];S.voucher=[];S.nec=[];S.staff=[];S.plog=[]; ingestWorkbook(wb,DATA_URL,true); S.source=(SHEET_ID?'⚠ Google Sheet not readable, showing ':'')+DATA_URL; S.loadedAt=new Date(); afterLoad();
+  }catch(e){ $('srcline').textContent='Could not load '+DATA_URL+' — open the file manually 請手動開啟檔案'; render(); }
+}
+function afterLoad(){
+  buildJoin();
+  $('srcline').textContent=`${S.members.length} members 會員 · ${new Set(S.lele.filter(x=>x.counted&&x.hasTotal).map(x=>x.order)).size} LELE orders 訂單 · ${necWeeks().length} NEC weeks 週 · ${periods().length} voucher period(s) 兌換期間 · source 來源: ${S.source}`;
+  S.sel.clear(); setRange('mtd');
+}
+// events
+document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav.tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.id==='t-'+b.dataset.t)); Object.values(charts).forEach(c=>c.resize());});
+document.querySelectorAll('#quick button').forEach(b=>b.onclick=()=>setRange(b.dataset.q));
+['dFrom','dTo'].forEach(id=>$(id).onchange=()=>{document.querySelectorAll('#quick button').forEach(b=>b.classList.remove('on')); render();});
+$('vPeriod').onchange=renderVoucher; $('vBranch').onchange=renderVoucher; $('vCat').onchange=renderVoucher; $('jWeek').onchange=renderJoin;
+document.querySelectorAll('#jMetric button').forEach(b=>b.onclick=()=>{jMetric=b.dataset.m; document.querySelectorAll('#jMetric button').forEach(x=>x.classList.toggle('on',x===b)); renderJoin();}); $('wFrom').onchange=renderTelecom; $('wTo').onchange=renderTelecom; $('vSearch').oninput=renderVoucher; $('memSearch').oninput=render;
+$('file').onchange=e=>loadFiles(e.target.files); if(SHEET_ID) $('gsheet').href=`https://docs.google.com/spreadsheets/d/${SHEET_ID}/edit`; else $('gsheet').style.display='none'; $('reload').onclick=loadDefault;
+let dc=0; addEventListener('dragenter',e=>{e.preventDefault();dc++;$('drop').classList.add('on');});
+addEventListener('dragleave',e=>{dc--; if(dc<=0){dc=0;$('drop').classList.remove('on');}});
+addEventListener('dragover',e=>e.preventDefault());
+addEventListener('drop',e=>{e.preventDefault();dc=0;$('drop').classList.remove('on'); if(e.dataTransfer.files.length) loadFiles(e.dataTransfer.files);});
+loadDefault();
+</script>
+</body>
+</html>
